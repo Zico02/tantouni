@@ -22,7 +22,7 @@ function initial() {
     achievements: seedAchievements(),
     products: seedProducts(),
     shopVersion: 4,
-    boardVersion: 8,
+    boardVersion: 9,
     orders: [],
   };
 }
@@ -178,6 +178,14 @@ function migrate(state) {
     list.forEach((f, k) => { f.order = k; });
     state.fish = list;
     state.boardVersion = 8;
+    dirty = true;
+  }
+  // board v9 (one time): new photos for 5 sharks (Omar's own pictures, so no credit line)
+  if (state.boardVersion < 9) {
+    for (const f of state.fish) {
+      if (["requin-bleu","grand-requin-blanc","requin-renard","requin-taupe","requin-bouledogue"].includes(f.slug)) { f.image = `/uploads/sharks/${f.slug}-v2.webp`; delete f.credit; }
+    }
+    state.boardVersion = 9;
     dirty = true;
   }
   // seas filter: give existing fish their seas, and add sharks that aren't on the board yet
