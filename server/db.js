@@ -22,7 +22,7 @@ function initial() {
     achievements: seedAchievements(),
     products: seedProducts(),
     shopVersion: 4,
-    boardVersion: 7,
+    boardVersion: 8,
     orders: [],
   };
 }
@@ -165,6 +165,19 @@ function migrate(state) {
     const swap = { '/uploads/bluefin-trevally.png': '/uploads/bluefin-trevally-v2.webp', '/uploads/chama.png': '/uploads/pagre-v2.webp' };
     for (const f of state.fish) if (swap[f.image]) f.image = swap[f.image];
     state.boardVersion = 7;
+    dirty = true;
+  }
+  // board v8 (one time): 9 reef fish, three rows of three, just above the rascasse
+  if (state.boardVersion < 8) {
+    const NEW = ["napoleon","black-saddled-coral-grouper","red-emperor","green-jobfish","maori-snapper","tiger-coral-trout","barramundi","emperor-red-snapper","golden-tilefish"];
+    const seed = seedFish();
+    const list = [...state.fish].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    const add = NEW.filter((slug) => !list.some((f) => f.slug === slug)).map((slug) => seed.find((f) => f.slug === slug)).filter(Boolean);
+    const i = list.findIndex((f) => f.slug === 'rascasse');
+    list.splice(i >= 0 ? i : list.length, 0, ...add);
+    list.forEach((f, k) => { f.order = k; });
+    state.fish = list;
+    state.boardVersion = 8;
     dirty = true;
   }
   // seas filter: give existing fish their seas, and add sharks that aren't on the board yet
