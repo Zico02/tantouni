@@ -1573,6 +1573,20 @@ const SPECIES = [
     }
   }),
   F({
+    slug: 'carangue-points-bleus', rarity: 'prized', zone: 'monde',
+    names: { fr: 'Carangue à points bleus', en: 'Bluefin trevally', ar: 'الكراكس ذو الزعانف الزرقاء', es: 'Jurel aleta azul', it: 'Carango pinna blu' },
+    nickname: 'BLUEFIN TREVALLY',
+    scientific: 'Caranx melampygus',
+    image: '/uploads/bluefin-trevally-v2.webp',
+    maxLength: 117, maxWeight: 44, depth: '0 – 190 m',
+    habitat: ['reef', 'coastal'], techniques: ['popping', 'jigging', 'spinning'], season: [],
+    description: {
+      fr: 'Le chasseur électrique des récifs, constellé de points noirs et aux nageoires bleutées. Il attaque les leurres de surface en meute et tire très fort dans les patates de corail.',
+      en: 'The electric hunter of the reefs, speckled with black dots and blue-tinged fins. It hits surface lures in packs and pulls hard for the coral heads.',
+    },
+    art: { shape: 'jack', back: '#5c6a4c', belly: '#d9dde0', fin: '#3c6fb5', accent: '#1d2125', spots: true },
+  }),
+  F({
     "slug": "carangue-ferdau",
     "rarity": "prized",
     "zone": "monde",
@@ -1618,20 +1632,6 @@ const SPECIES = [
       "accent": "#3f4650",
       "bars": true
     }
-  }),
-  F({
-    slug: 'carangue-points-bleus', rarity: 'prized', zone: 'monde',
-    names: { fr: 'Carangue à points bleus', en: 'Bluefin trevally', ar: 'الكراكس ذو الزعانف الزرقاء', es: 'Jurel aleta azul', it: 'Carango pinna blu' },
-    nickname: 'BLUEFIN TREVALLY',
-    scientific: 'Caranx melampygus',
-    image: '/uploads/bluefin-trevally-v2.webp',
-    maxLength: 117, maxWeight: 44, depth: '0 – 190 m',
-    habitat: ['reef', 'coastal'], techniques: ['popping', 'jigging', 'spinning'], season: [],
-    description: {
-      fr: 'Le chasseur électrique des récifs, constellé de points noirs et aux nageoires bleutées. Il attaque les leurres de surface en meute et tire très fort dans les patates de corail.',
-      en: 'The electric hunter of the reefs, speckled with black dots and blue-tinged fins. It hits surface lures in packs and pulls hard for the coral heads.',
-    },
-    art: { shape: 'jack', back: '#5c6a4c', belly: '#d9dde0', fin: '#3c6fb5', accent: '#1d2125', spots: true },
   }),
   F({
     "slug": "cordonnier-bossu",

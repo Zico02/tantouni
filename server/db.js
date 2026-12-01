@@ -22,7 +22,7 @@ function initial() {
     achievements: seedAchievements(),
     products: seedProducts(),
     shopVersion: 4,
-    boardVersion: 9,
+    boardVersion: 10,
     orders: [],
   };
 }
@@ -186,6 +186,16 @@ function migrate(state) {
       if (["requin-bleu","grand-requin-blanc","requin-renard","requin-taupe","requin-bouledogue"].includes(f.slug)) { f.image = `/uploads/sharks/${f.slug}-v2.webp`; delete f.credit; }
     }
     state.boardVersion = 9;
+    dirty = true;
+  }
+  // board v10 (one time): angel shark photo, and the two trevallies swap places
+  if (state.boardVersion < 10) {
+    const ange = state.fish.find((f) => f.slug === 'ange-de-mer');
+    if (ange) { ange.image = '/uploads/sharks/ange-de-mer-v2.webp'; delete ange.credit; }
+    const a = state.fish.find((f) => f.slug === 'carangue-ferdau');
+    const b = state.fish.find((f) => f.slug === 'carangue-points-bleus');
+    if (a && b) [a.order, b.order] = [b.order, a.order];
+    state.boardVersion = 10;
     dirty = true;
   }
   // seas filter: give existing fish their seas, and add sharks that aren't on the board yet

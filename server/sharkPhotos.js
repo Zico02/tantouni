@@ -1,6 +1,7 @@
 // Real shark photos (Wikimedia Commons, free licences). Cut out for the catch board.
 // CC BY / BY-SA photos must show their author + licence: the fish card displays `credit`.
 export const SHARK_PHOTOS = {
+  "ange-de-mer": {"image": "/uploads/sharks/ange-de-mer-v2.webp"},
   "requin-taupe": {"image": "/uploads/sharks/requin-taupe-v2.webp"},
   "requin-marteau-halicorne": {"image": "/uploads/sharks/requin-marteau-halicorne-v2.webp"},
   "requin-cuivre": {"image": "/uploads/sharks/requin-cuivre.webp", "credit": {"author": "Robert Nyman", "license": "CC BY 2.0", "url": "https://commons.wikimedia.org/wiki/File:Bronze_whaler_auckland.jpg"}},
