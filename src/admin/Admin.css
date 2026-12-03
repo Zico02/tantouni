@@ -5,12 +5,27 @@
   place-items: center;
   padding: 20px;
   background:
-    radial-gradient(60% 60% at 50% 0%, rgba(29, 134, 255, 0.4), transparent 70%),
+    radial-gradient(60% 50% at 50% 40%, rgba(1, 10, 28, 0.15), rgba(1, 10, 28, 0.75) 100%),
+    url('/img/dive/fish-stage.webp') center / cover no-repeat,
     linear-gradient(180deg, #04235a, var(--abyss));
 }
-.adm-login__card { width: min(420px, 100%); padding: 36px; display: grid; gap: 16px; background: rgba(4, 30, 74, 0.6); }
-.adm-login__card h1 { font-size: 34px; margin: 10px 0 0; }
-.adm-login__card p { margin: 0; color: var(--muted); }
+.adm-login__card {
+  width: min(440px, 100%); padding: 40px 38px 30px; display: grid; gap: 16px; text-align: center;
+  background: linear-gradient(180deg, rgba(8, 44, 104, 0.72), rgba(2, 16, 42, 0.82));
+  border: 1px solid rgba(227, 181, 75, 0.28); border-radius: 26px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+}
+.adm-login__logo { display: flex; justify-content: center; margin-bottom: 2px; }
+.adm-login__logo .logo { display: inline-flex; }
+.adm-login__kicker { font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; color: #e3b54b; font-weight: 700; }
+.adm-login__card h1 { font-size: 34px; margin: -6px 0 0; }
+.adm-login__line { justify-self: center; width: 56px; height: 3px; border-radius: 3px; background: #e3b54b; }
+.adm-login__card p { margin: 0 auto; max-width: 30ch; color: var(--muted); }
+.adm-login__card .field { text-align: start; margin-top: 4px; }
+.adm-login__card input { text-align: center; letter-spacing: 0.2em; }
+.adm-login__card .btn { background: #e3b54b; color: #04122e; }
+.adm-login__card .btn:disabled { opacity: 0.55; }
 .adm-back { color: var(--muted); font-size: 14px; text-align: center; }
 .adm-err { margin: 0; padding: 10px 14px; border-radius: 12px; background: rgba(255, 59, 48, 0.14); border: 1px solid rgba(255, 59, 48, 0.4); color: #ffb3ad; font-size: 14px; font-weight: 600; }
 .adm-note { margin: 0 0 18px; padding: 12px 16px; border-radius: 12px; background: rgba(72, 200, 255, 0.1); border: 1px solid rgba(72, 200, 255, 0.3); font-size: 14px; }
@@ -358,7 +373,7 @@
 
 .adm-family { background: rgba(72, 200, 255, 0.16); color: var(--cyan); }
 .adm-caught--family { border-color: var(--cyan) !important; background: rgba(72, 200, 255, 0.1) !important; color: var(--cyan) !important; }
-.adm-login__card .logo__img { height: 80px; }
+.adm-login__card .logo__img { height: 110px; width: auto; }
 
 .adm-photo--trophy:first-child { outline: 0; }
 .adm-photo--trophy input { position: absolute; top: 6px; left: 6px; width: calc(100% - 12px); box-sizing: border-box; font-size: 12px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line, rgba(255,255,255,.15)); background: rgba(0,0,0,.25); color: inherit; }

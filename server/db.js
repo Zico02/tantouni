@@ -22,7 +22,7 @@ function initial() {
     achievements: seedAchievements(),
     products: seedProducts(),
     shopVersion: 4,
-    boardVersion: 10,
+    boardVersion: 12,
     orders: [],
   };
 }
@@ -196,6 +196,24 @@ function migrate(state) {
     const b = state.fish.find((f) => f.slug === 'carangue-points-bleus');
     if (a && b) [a.order, b.order] = [b.order, a.order];
     state.boardVersion = 10;
+    dirty = true;
+  }
+  // board v11 (one time): the GT is called Giant Trevally in French too
+  if (state.boardVersion < 11) {
+    const gt = state.fish.find((f) => f.slug === 'carangue-gt');
+    if (gt?.names) { gt.names.fr = 'Giant Trevally'; gt.names.en = 'Giant Trevally'; }
+    state.boardVersion = 11;
+    dirty = true;
+  }
+  // board v12 (one time): new photos for 11 sharks, and the gulper shark at the very end
+  if (state.boardVersion < 12) {
+    const SL = ["requin-chama","renard-gros-yeux","requin-cuivre","requin-baleine","requin-pelerin","requin-citron","requin-griset","requin-pointes-noires","requin-ha","emissole-lisse","aiguillat-commun"];
+    for (const f of state.fish) if (SL.includes(f.slug)) { f.image = `/uploads/sharks/${f.slug}-v2.webp`; delete f.credit; }
+    if (!state.fish.some((f) => f.slug === 'requin-chagrin')) {
+      const nf = seedFish().find((f) => f.slug === 'requin-chagrin');
+      if (nf) { nf.order = Math.max(0, ...state.fish.map((f) => f.order ?? 0)) + 1; state.fish.push(nf); }
+    }
+    state.boardVersion = 12;
     dirty = true;
   }
   // seas filter: give existing fish their seas, and add sharks that aren't on the board yet

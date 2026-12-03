@@ -1515,7 +1515,7 @@ const SPECIES = [
   }),
   F({
     slug: 'carangue-gt', rarity: 'legend', zone: 'monde',
-    names: { fr: 'Carangue GT', en: 'Giant trevally', ar: 'الكراكس العملاق', es: 'Jurel gigante', it: 'Carango gigante' },
+    names: { fr: 'Giant Trevally', en: 'Giant Trevally', ar: 'الكراكس العملاق', es: 'Jurel gigante', it: 'Carango gigante' },
     nickname: 'GT',
     scientific: 'Caranx ignobilis',
     image: '/uploads/gt.png',

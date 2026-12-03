@@ -207,4 +207,10 @@ export const SHARKS = [
     'Un requin aplati comme une raie, enfoui dans le sable en embuscade. Aujourd\'hui très rare et protégé.',
     'A shark flattened like a ray, buried in the sand in ambush. Very rare and protected today.',
     { back: '#8f7f66', belly: '#ece5d8', fin: '#7f705a', accent: '#5c4f3d', blotches: true }, { habitat: ['coastal'], techniques: ['bottom'] }),
+  shark('requin-chagrin', 'prized',
+    { fr: 'Gulper shark', en: 'Gulper shark', ar: 'قرش الأعماق البلّاع', es: 'Quelvacho', it: 'Sagrì' },
+    'Centrophorus sp.', 170, 16, '200 – 1500 m', [A, M, O, I],
+    'Le squale-chagrin des grandes profondeurs : des yeux verts énormes pour capter la moindre lueur et une épine devant chaque dorsale. Il vit lentement et se reproduit très peu.',
+    'The deep-sea gulper shark: huge green eyes to catch the faintest glow and a spine in front of each dorsal fin. It lives slowly and breeds very little.',
+    { back: '#6e5f58', belly: '#b8aaa2', fin: '#5e514b', accent: '#3f8a70' }, { habitat: ['reef'], techniques: ['bottom'] }),
 ];

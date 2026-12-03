@@ -36,8 +36,10 @@ function Login({ onDone }: { onDone: () => void }) {
   return (
     <div className="adm-login">
       <motion.form className="adm-login__card glass" onSubmit={submit} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }}>
-        <Logo />
+        <div className="adm-login__logo"><Logo /></div>
+        <span className="adm-login__kicker">Omar Pêche Vlog</span>
         <h1 className="display">Espace capitaine</h1>
+        <span className="adm-login__line" aria-hidden />
         <p>Réservations, disponibilités et tableau de chasse.</p>
         <div className="field">
           <label htmlFor="pw">Mot de passe</label>
