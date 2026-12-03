@@ -22,7 +22,7 @@ function initial() {
     achievements: seedAchievements(),
     products: seedProducts(),
     shopVersion: 4,
-    boardVersion: 12,
+    boardVersion: 13,
     orders: [],
   };
 }
@@ -214,6 +214,15 @@ function migrate(state) {
       if (nf) { nf.order = Math.max(0, ...state.fish.map((f) => f.order ?? 0)) + 1; state.fish.push(nf); }
     }
     state.boardVersion = 12;
+    dirty = true;
+  }
+  // board v13 (one time): the goblin shark at the very end
+  if (state.boardVersion < 13) {
+    if (!state.fish.some((f) => f.slug === 'requin-lutin')) {
+      const nf = seedFish().find((f) => f.slug === 'requin-lutin');
+      if (nf) { nf.order = Math.max(0, ...state.fish.map((f) => f.order ?? 0)) + 1; state.fish.push(nf); }
+    }
+    state.boardVersion = 13;
     dirty = true;
   }
   // seas filter: give existing fish their seas, and add sharks that aren't on the board yet

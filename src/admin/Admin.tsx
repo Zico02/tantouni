@@ -40,7 +40,7 @@ function Login({ onDone }: { onDone: () => void }) {
         <span className="adm-login__kicker">Omar Pêche Vlog</span>
         <h1 className="display">Espace capitaine</h1>
         <span className="adm-login__line" aria-hidden />
-        <p>Réservations, disponibilités et tableau de chasse.</p>
+        <p>Réservations, disponibilités<br />et tableau de chasse.</p>
         <div className="field">
           <label htmlFor="pw">Mot de passe</label>
           <input id="pw" type="password" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} autoFocus />

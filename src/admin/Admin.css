@@ -21,7 +21,7 @@
 .adm-login__kicker { font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; color: #e3b54b; font-weight: 700; }
 .adm-login__card h1 { font-size: 34px; margin: -6px 0 0; }
 .adm-login__line { justify-self: center; width: 56px; height: 3px; border-radius: 3px; background: #e3b54b; }
-.adm-login__card p { margin: 0 auto; max-width: 30ch; color: var(--muted); }
+.adm-login__card p { margin: 0 auto; color: var(--muted); }
 .adm-login__card .field { text-align: start; margin-top: 4px; }
 .adm-login__card input { text-align: center; letter-spacing: 0.2em; }
 .adm-login__card .btn { background: #e3b54b; color: #04122e; }

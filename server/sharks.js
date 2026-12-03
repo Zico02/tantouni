@@ -213,4 +213,10 @@ export const SHARKS = [
     'Le squale-chagrin des grandes profondeurs : des yeux verts énormes pour capter la moindre lueur et une épine devant chaque dorsale. Il vit lentement et se reproduit très peu.',
     'The deep-sea gulper shark: huge green eyes to catch the faintest glow and a spine in front of each dorsal fin. It lives slowly and breeds very little.',
     { back: '#6e5f58', belly: '#b8aaa2', fin: '#5e514b', accent: '#3f8a70' }, { habitat: ['reef'], techniques: ['bottom'] }),
+  shark('requin-lutin', 'legend',
+    { fr: 'Goblin Shark', en: 'Goblin Shark', ar: 'القرش العفريت', es: 'Tiburón duende', it: 'Squalo goblin' },
+    'Mitsukurina owstoni', 390, 210, '100 – 1300 m', [A, M, I],
+    'Le requin-lutin, un fossile vivant des abysses : long museau plat, peau rose et mâchoires qui jaillissent hors de la bouche pour happer sa proie. Très rarement vu vivant.',
+    'A living fossil from the abyss: long flat snout, pink skin and jaws that shoot out of its mouth to snap up prey. Very rarely seen alive.',
+    { back: '#8a8f9e', belly: '#c9a8b0', fin: '#7a8090', accent: '#d08a98' }, { habitat: ['reef'], techniques: ['bottom'] }),
 ];
