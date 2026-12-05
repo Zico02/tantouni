@@ -400,7 +400,7 @@
 }
 
 /* ---------- Meet La Team ---------- */
-.team { text-align: center; overflow: hidden; }
+.team { --gold: #e3b54b; text-align: center; overflow: hidden; }
 .team__inner { display: grid; justify-items: center; }
 .team__kicker { justify-content: center; }
 .team__title { margin-bottom: 10px; }
@@ -426,8 +426,51 @@
 .team__tag strong { font-size: clamp(20px, 2.2vw, 32px); letter-spacing: 0.02em; }
 .team__tag span { font-size: 12px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: #48c8ff; }
 .team__captain .team__tag strong { font-size: clamp(22px, 2.6vw, 36px); }
-.team__group { width: min(980px, 100%); height: auto; margin-top: clamp(50px, 7vw, 100px); filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.5)); }
 @media (max-width: 720px) {
   .team__row { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 40px; }
 }
 
+
+/* ---------- the team memory: a pinned polaroid + a few warm words ---------- */
+.memory {
+  width: min(1100px, 100%); margin-top: clamp(60px, 8vw, 120px);
+  display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(30px, 5vw, 70px); align-items: center; text-align: start;
+  position: relative;
+}
+/* warm sunset light behind the photo */
+.memory::before {
+  content: ''; position: absolute; left: 8%; top: 10%; width: 50%; height: 80%; z-index: -1;
+  background: radial-gradient(closest-side, rgba(255, 170, 70, 0.22), transparent); filter: blur(30px);
+}
+.memory__photo {
+  margin: 0; position: relative; rotate: -2.5deg;
+  padding: clamp(10px, 1.3vw, 16px) clamp(10px, 1.3vw, 16px) clamp(54px, 6vw, 78px);
+  background: linear-gradient(180deg, #fbf7ee, #f1e9d8);
+  border-radius: 4px;
+  box-shadow: 0 2px 0 rgba(255, 255, 255, 0.6) inset, 0 30px 60px rgba(0, 0, 0, 0.55), 0 8px 18px rgba(0, 0, 0, 0.35);
+  transition: rotate 0.5s ease, scale 0.5s ease;
+}
+.memory__photo:hover { rotate: 0deg; scale: 1.02; }
+.memory__photo img { display: block; width: 100%; height: auto; border-radius: 2px; filter: saturate(1.08) contrast(1.03); }
+.memory__note {
+  position: absolute; left: 0; right: 0; bottom: clamp(10px, 1.4vw, 18px);
+  text-align: center; font-family: 'Caveat', 'Cairo', cursive; font-weight: 700;
+  font-size: clamp(22px, 2.4vw, 32px); color: #0b2a5c; line-height: 1;
+}
+.memory__tape {
+  position: absolute; top: -14px; width: 110px; height: 30px; z-index: 2;
+  background: linear-gradient(180deg, rgba(240, 225, 185, 0.85), rgba(225, 205, 160, 0.8));
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  clip-path: polygon(3% 0, 97% 4%, 100% 100%, 0 94%);
+}
+.memory__tape--l { left: -22px; rotate: -32deg; }
+.memory__tape--r { right: -22px; rotate: 30deg; }
+.memory__text { position: relative; }
+.memory__quote { display: block; font-family: Georgia, serif; font-size: 120px; line-height: 0.6; color: var(--gold); opacity: 0.85; height: 50px; }
+.memory__text h3 { font-size: clamp(28px, 3.2vw, 46px); margin: 0 0 18px; line-height: 1.05; }
+.memory__text p { margin: 0; font-size: clamp(16px, 1.3vw, 18.5px); line-height: 1.7; color: rgba(233, 246, 255, 0.82); max-width: 44ch; }
+.memory__sign { display: block; margin-top: 22px; font-family: 'Caveat', 'Cairo', cursive; font-size: 28px; color: var(--gold); }
+@media (max-width: 860px) {
+  .memory { grid-template-columns: 1fr; text-align: center; }
+  .memory__text p { margin-inline: auto; }
+}

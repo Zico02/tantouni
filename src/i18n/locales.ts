@@ -22,7 +22,7 @@ const fr = {
     seats: 'pêcheurs par jour',
   },
   season: { kicker: "Mohammedia · Atlantique", title1: "La saison des", hl: "géants", more: "En savoir plus", tuna: { t: "Thons rouges", d: "Une pêche d'exception dans les eaux profondes de l'Atlantique." }, marlin: { t: "Marlins blancs", d: "Des combats légendaires pour les passionnés de pêche sportive." }, amberjack: { t: "Sérioles & Courbines", d: "Une diversité de poissons pour une expérience unique." }, text: 'Thons rouges, marlins blancs, sérioles, courbines… Les eaux marocaines comptent parmi les plus riches au monde.' },
-  team: { kicker: "L'équipage", title: "Meet *La Team*", omar: "Le Capitaine", bassam: "Le Manager", yasser: "L'équipier", othmane: "Le Rayess", group: "L'équipe TANTOUNI avec un thon géant" },
+  team: { kicker: "L'équipage", title: "Meet *La Team*", omar: "Le Capitaine", bassam: "Le Manager", yasser: "L'équipier", othmane: "Le Rayess", group: "L'équipe TANTOUNI avec un thon géant", note: "Le jour du géant… ♥", memTitle: "Ensemble, on ramène les *géants*.", memText: "Un thon, cinq sourires et des bras qui tremblent encore. Sur TANTOUNI, on ne pêche jamais seul : chaque combat se gagne ensemble, et chaque souvenir se partage pour toujours." },
   experience: {
     kicker: "L'expérience",
     title1: 'Quatre techniques.', title2: 'Une journée', hl: 'inoubliable.', more: 'En savoir plus',
@@ -142,7 +142,7 @@ const en: Dict = {
     seats: 'anglers per day',
   },
   season: { kicker: "Mohammedia · Atlantic", title1: "The season of", hl: "giants", more: "Learn more", tuna: { t: "Bluefin tuna", d: "An exceptional fishery in the deep waters of the Atlantic." }, marlin: { t: "White marlin", d: "Legendary fights for sport-fishing enthusiasts." }, amberjack: { t: "Amberjack & Meagre", d: "A wide variety of fish for a unique experience." }, text: 'Bluefin tuna, white marlin, amberjack, meagre… Moroccan waters are among the richest in the world.' },
-  team: { kicker: "The crew", title: "Meet *La Team*", omar: "The Captain", bassam: "The Manager", yasser: "The Deckhand", othmane: "The Rayess", group: "The TANTOUNI team with a giant tuna" },
+  team: { kicker: "The crew", title: "Meet *La Team*", omar: "The Captain", bassam: "The Manager", yasser: "The Deckhand", othmane: "The Rayess", group: "The TANTOUNI team with a giant tuna", note: "Giant day… ♥", memTitle: "Together, we bring in the *giants*.", memText: "One tuna, five smiles and arms still shaking. On TANTOUNI nobody fishes alone: every fight is won together, and every memory is shared for good." },
   experience: {
     kicker: 'The experience',
     title1: 'Four techniques.', title2: 'One', hl: 'unforgettable day.', more: 'Learn more',
@@ -260,7 +260,7 @@ const ar: Dict = {
     seats: 'صيادين في اليوم',
   },
   season: { kicker: "المحمدية · الأطلسي", title1: "موسم", hl: "العمالقة", more: "اكتشف المزيد", tuna: { t: "التونة الحمراء", d: "صيد استثنائي في أعماق مياه الأطلسي." }, marlin: { t: "المرلين الأبيض", d: "معارك أسطورية لعشاق الصيد الرياضي." }, amberjack: { t: "السريولا والكوربين", d: "تنوع كبير من الأسماك لتجربة فريدة." }, text: 'التونة الحمراء، المرلين الأبيض، السريولا، الكوربين… المياه المغربية من أغنى المياه في العالم.' },
-  team: { kicker: "الطاقم", title: "Meet *La Team*", omar: "القبطان", bassam: "المدير", yasser: "البحّار", othmane: "الرّايس", group: "فريق TANTOUNI مع تونة عملاقة" },
+  team: { kicker: "الطاقم", title: "Meet *La Team*", omar: "القبطان", bassam: "المدير", yasser: "البحّار", othmane: "الرّايس", group: "فريق TANTOUNI مع تونة عملاقة", note: "يوم العملاق… ♥", memTitle: "معًا نُخرج *العمالقة*.", memText: "تونة واحدة، خمس ابتسامات، وأذرع ما زالت ترتجف. على متن TANTOUNI لا أحد يصطاد وحده: كل معركة نربحها معًا، وكل ذكرى نتقاسمها إلى الأبد." },
   experience: {
     kicker: 'التجربة',
     title1: 'أربع تقنيات.', title2: 'يوم', hl: 'لا يُنسى.', more: 'اكتشف المزيد',
@@ -378,7 +378,7 @@ const es: Dict = {
     seats: 'pescadores al día',
   },
   season: { kicker: "Mohammedia · Atlántico", title1: "La temporada de los", hl: "gigantes", more: "Saber más", tuna: { t: "Atunes rojos", d: "Una pesca excepcional en las aguas profundas del Atlántico." }, marlin: { t: "Marlines blancos", d: "Combates legendarios para los apasionados de la pesca deportiva." }, amberjack: { t: "Serviolas y corvinas", d: "Una gran variedad de peces para una experiencia única." }, text: 'Atunes rojos, marlines blancos, serviolas, corvinas… Las aguas marroquíes están entre las más ricas del mundo.' },
-  team: { kicker: "La tripulación", title: "Meet *La Team*", omar: "El Capitán", bassam: "El Mánager", yasser: "El Marinero", othmane: "El Rayess", group: "El equipo TANTOUNI con un atún gigante" },
+  team: { kicker: "La tripulación", title: "Meet *La Team*", omar: "El Capitán", bassam: "El Mánager", yasser: "El Marinero", othmane: "El Rayess", group: "El equipo TANTOUNI con un atún gigante", note: "El día del gigante… ♥", memTitle: "Juntos, sacamos a los *gigantes*.", memText: "Un atún, cinco sonrisas y unos brazos que aún tiemblan. En TANTOUNI nadie pesca solo: cada pelea se gana en equipo y cada recuerdo se comparte para siempre." },
   experience: {
     kicker: 'La experiencia',
     title1: 'Cuatro técnicas.', title2: 'Un día', hl: 'inolvidable.', more: 'Saber más',
@@ -496,7 +496,7 @@ const it: Dict = {
     seats: 'pescatori al giorno',
   },
   season: { kicker: "Mohammedia · Atlantico", title1: "La stagione dei", hl: "giganti", more: "Scopri di più", tuna: { t: "Tonni rossi", d: "Una pesca d'eccezione nelle acque profonde dell'Atlantico." }, marlin: { t: "Marlin bianchi", d: "Combattimenti leggendari per gli appassionati di pesca sportiva." }, amberjack: { t: "Ricciole e bocche d'oro", d: "Una grande varietà di pesci per un'esperienza unica." }, text: 'Tonni rossi, marlin bianchi, ricciole, bocche d’oro… Le acque marocchine sono tra le più ricche al mondo.' },
-  team: { kicker: "L'equipaggio", title: "Meet *La Team*", omar: "Il Capitano", bassam: "Il Manager", yasser: "Il Marinaio", othmane: "Il Rayess", group: "Il team TANTOUNI con un tonno gigante" },
+  team: { kicker: "L'equipaggio", title: "Meet *La Team*", omar: "Il Capitano", bassam: "Il Manager", yasser: "Il Marinaio", othmane: "Il Rayess", group: "Il team TANTOUNI con un tonno gigante", note: "Il giorno del gigante… ♥", memTitle: "Insieme, portiamo a bordo i *giganti*.", memText: "Un tonno, cinque sorrisi e braccia che tremano ancora. Su TANTOUNI nessuno pesca da solo: ogni battaglia si vince insieme e ogni ricordo si condivide per sempre." },
   experience: {
     kicker: "L'esperienza",
     title1: 'Quattro tecniche.', title2: 'Una giornata', hl: 'indimenticabile.', more: 'Scopri di più',

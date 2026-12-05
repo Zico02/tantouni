@@ -3,6 +3,7 @@ import { NavLink, Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'motion/react';
 import { LANGS } from '../i18n/locales';
+import Flag from './Flag';
 import './Nav.css';
 import { CartButton } from './CartDrawer';
 
@@ -29,9 +30,7 @@ function LangSwitcher() {
   return (
     <div className="lang" ref={ref}>
       <button className="lang__btn" onClick={() => setOpen((o) => !o)} aria-haspopup="listbox" aria-expanded={open}>
-        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
-          <circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18" />
-        </svg>
+        <Flag code={current.code} />
         {current.short}
       </button>
       <AnimatePresence>
@@ -52,7 +51,7 @@ function LangSwitcher() {
                   className={l.code === current.code ? 'is-active' : ''}
                   onClick={() => { i18n.changeLanguage(l.code); setOpen(false); }}
                 >
-                  <span>{l.label}</span><small>{l.short}</small>
+                  <Flag code={l.code} /><span>{l.label}</span><small>{l.short}</small>
                 </button>
               </li>
             ))}

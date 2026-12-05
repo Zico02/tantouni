@@ -348,7 +348,12 @@ function Team() {
           .from(name, { y: 30, opacity: 0, letterSpacing: '0.4em', duration: 0.55, ease: 'power3.out' }, at + 0.75)
           .from(nick, { y: 14, opacity: 0, duration: 0.4, ease: 'power2.out' }, at + 0.9);
       });
-      gsap.from('.team__group', { scrollTrigger: { trigger: '.team__group', start: 'top 85%', once: true }, y: 60, opacity: 0, scale: 0.94, duration: 1, ease: 'power3.out' });
+      // the photo is pinned to the wall: it drops in turning, the tape sticks, then the words come in
+      gsap.timeline({ scrollTrigger: { trigger: '.memory', start: 'top 78%', once: true } })
+        .from('.memory__photo', { y: -70, rotation: -12, opacity: 0, scale: 1.08, duration: 1.1, ease: 'back.out(1.4)' })
+        .from('.memory__tape', { scaleX: 0, opacity: 0, duration: 0.35, stagger: 0.12, ease: 'power2.out' }, '-=0.35')
+        .from('.memory__note', { opacity: 0, x: -14, duration: 0.6, ease: 'power2.out' }, '-=0.1')
+        .from('.memory__text > *', { y: 26, opacity: 0, duration: 0.7, stagger: 0.12, ease: 'power3.out' }, '-=0.6');
     },
     { scope: ref },
   );
@@ -373,7 +378,21 @@ function Team() {
             </figure>
           ))}
         </div>
-        <img className="team__group" src="/img/team/group.webp" alt={t('team.group')} loading="lazy" />
+        {/* a warm memory: the polaroid of the day, pinned with tape, and a few words about the crew */}
+        <div className="memory">
+          <figure className="memory__photo">
+            <span className="memory__tape memory__tape--l" aria-hidden />
+            <span className="memory__tape memory__tape--r" aria-hidden />
+            <img src="/img/team/memory.webp" alt={t('team.group')} width={1200} height={896} loading="lazy" />
+            <figcaption className="memory__note">{t('team.note')}</figcaption>
+          </figure>
+          <div className="memory__text">
+            <span className="memory__quote" aria-hidden>“</span>
+            <h3 className="display">{gold(t('team.memTitle'))}</h3>
+            <p>{t('team.memText')}</p>
+            <span className="memory__sign">- La Team TANTOUNI</span>
+          </div>
+        </div>
       </div>
     </section>
   );
