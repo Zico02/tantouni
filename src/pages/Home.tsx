@@ -318,8 +318,8 @@ function Giants() {
 // "Meet La Team": the captain shows up first in the middle, then his name,
 // then the three others all at once; the group photo closes the section.
 const CREW = [
-  { id: 'omar', name: 'Omar', nick: 'team.omar', w: 441, h: 1100 },
   { id: 'bassam', name: 'Bassam', nick: 'team.bassam', w: 416, h: 1000 },
+  { id: 'omar', name: 'Omar', nick: 'team.omar', w: 441, h: 1100 },
   { id: 'yasser', name: 'Yasser', nick: 'team.yasser', w: 361, h: 1000 },
   { id: 'othmane', name: 'Othmane', nick: 'team.othmane', w: 440, h: 1000 },
 ] as const;
@@ -327,13 +327,15 @@ const CREW = [
 function Team() {
   const { t } = useTranslation();
   const ref = useRef<HTMLElement>(null);
-  // one by one, left to right, like a video edit: a gold scan line draws each one up from the floor,
+  // one by one (the captain first, then left to right), like a video edit: a gold scan line draws each one up from the floor,
   // a white flash, a little glitch shake, then the name slides in
   useGSAP(
     () => {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       const tl = gsap.timeline({ scrollTrigger: { trigger: '.team__row', start: 'top 75%', once: true } });
-      gsap.utils.toArray<HTMLElement>('.team__member').forEach((m, i) => {
+      const all = gsap.utils.toArray<HTMLElement>('.team__member');
+      [all.find((m) => m.classList.contains('team__captain')), ...all.filter((m) => !m.classList.contains('team__captain'))].forEach((m, i) => {
+        if (!m) return;
         const img = m.querySelector('img'), scan = m.querySelector('.team__scan'), flash = m.querySelector('.team__flash');
         const name = m.querySelector('.team__tag strong'), nick = m.querySelector('.team__tag span');
         const at = i * 0.85;

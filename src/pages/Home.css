@@ -403,8 +403,8 @@
 .team { text-align: center; overflow: hidden; }
 .team__inner { display: grid; justify-items: center; }
 .team__kicker { justify-content: center; }
-.team__title { margin-bottom: 18px; }
-.team__rule { display: block; width: 84px; height: 3px; border-radius: 3px; background: var(--gold); margin-bottom: clamp(30px, 5vw, 60px); }
+.team__title { margin-bottom: 10px; }
+.team__rule { display: block; width: 84px; height: 3px; border-radius: 3px; background: var(--gold); margin-bottom: clamp(8px, 1.5vw, 18px); }
 .team__row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; gap: clamp(10px, 2.5vw, 40px); width: 100%; }
 .team__member { margin: 0; display: grid; justify-items: center; gap: 14px; position: relative; }
 .team__shot { position: relative; display: grid; place-items: end center; }
@@ -424,7 +424,7 @@
 .team__flash { position: absolute; inset: 0; background: radial-gradient(closest-side, #fff, rgba(255, 255, 255, 0)); opacity: 0; pointer-events: none; mix-blend-mode: screen; }
 .team__tag { display: grid; gap: 4px; justify-items: center; }
 .team__tag strong { font-size: clamp(20px, 2.2vw, 32px); letter-spacing: 0.02em; }
-.team__tag span { font-size: 12px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); }
+.team__tag span { font-size: 12px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: #48c8ff; }
 .team__captain .team__tag strong { font-size: clamp(22px, 2.6vw, 36px); }
 .team__group { width: min(980px, 100%); height: auto; margin-top: clamp(50px, 7vw, 100px); filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.5)); }
 @media (max-width: 720px) {
