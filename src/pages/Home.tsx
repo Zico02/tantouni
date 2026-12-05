@@ -318,21 +318,34 @@ function Giants() {
 // "Meet La Team": the captain shows up first in the middle, then his name,
 // then the three others all at once; the group photo closes the section.
 const CREW = [
-  { id: 'bassam', name: 'Bassam', nick: 'team.bassam' },
-  { id: 'yasser', name: 'Yasser', nick: 'team.yasser' },
-  { id: 'othmane', name: 'Othmane', nick: 'team.othmane' },
+  { id: 'omar', name: 'Omar', nick: 'team.omar', w: 441, h: 1100 },
+  { id: 'bassam', name: 'Bassam', nick: 'team.bassam', w: 416, h: 1000 },
+  { id: 'yasser', name: 'Yasser', nick: 'team.yasser', w: 361, h: 1000 },
+  { id: 'othmane', name: 'Othmane', nick: 'team.othmane', w: 440, h: 1000 },
 ] as const;
 
 function Team() {
   const { t } = useTranslation();
   const ref = useRef<HTMLElement>(null);
+  // one by one, left to right, like a video edit: a gold scan line draws each one up from the floor,
+  // a white flash, a little glitch shake, then the name slides in
   useGSAP(
     () => {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      gsap.timeline({ scrollTrigger: { trigger: '.team__captain', start: 'top 80%', once: true } })
-        .from('.team__captain img', { y: 90, scale: 0.85, opacity: 0, filter: 'blur(8px)', duration: 1.1, ease: 'power3.out' })
-        .from('.team__captain .team__tag', { y: 24, opacity: 0, duration: 0.6, ease: 'power2.out' }, '-=0.25')
-        .from('.team__crew .team__member', { y: 80, opacity: 0, scale: 0.92, duration: 0.9, ease: 'power3.out' }, '+=0.15');
+      const tl = gsap.timeline({ scrollTrigger: { trigger: '.team__row', start: 'top 75%', once: true } });
+      gsap.utils.toArray<HTMLElement>('.team__member').forEach((m, i) => {
+        const img = m.querySelector('img'), scan = m.querySelector('.team__scan'), flash = m.querySelector('.team__flash');
+        const name = m.querySelector('.team__tag strong'), nick = m.querySelector('.team__tag span');
+        const at = i * 0.85;
+        tl.fromTo(img, { clipPath: 'inset(100% 0 0 0)', filter: 'brightness(2.4) contrast(1.3) blur(3px)' },
+          { clipPath: 'inset(0% 0 0 0)', filter: 'brightness(1) contrast(1) blur(0px)', duration: 0.7, ease: 'power3.inOut' }, at)
+          .fromTo(scan, { top: '100%', opacity: 1 }, { top: '0%', duration: 0.7, ease: 'power3.inOut' }, at)
+          .to(scan, { opacity: 0, duration: 0.2 }, at + 0.7)
+          .fromTo(flash, { opacity: 0 }, { keyframes: [{ opacity: 0.85, duration: 0.06 }, { opacity: 0, duration: 0.35 }] }, at + 0.62)
+          .fromTo(img, { x: 0, skewX: 0 }, { keyframes: [{ x: -10, skewX: 6, duration: 0.05 }, { x: 8, skewX: -4, duration: 0.05 }, { x: -4, skewX: 2, duration: 0.05 }, { x: 0, skewX: 0, duration: 0.06 }] }, at + 0.66)
+          .from(name, { y: 30, opacity: 0, letterSpacing: '0.4em', duration: 0.55, ease: 'power3.out' }, at + 0.75)
+          .from(nick, { y: 14, opacity: 0, duration: 0.4, ease: 'power2.out' }, at + 0.9);
+      });
       gsap.from('.team__group', { scrollTrigger: { trigger: '.team__group', start: 'top 85%', once: true }, y: 60, opacity: 0, scale: 0.94, duration: 1, ease: 'power3.out' });
     },
     { scope: ref },
@@ -343,17 +356,14 @@ function Team() {
         <span className="kicker team__kicker" data-reveal>{t('team.kicker')}</span>
         <h2 className="h2 team__title" data-reveal>{gold(t('team.title'))}</h2>
         <span className="team__rule" data-reveal />
-        <figure className="team__member team__captain">
-          <img src="/img/team/omar.webp" alt="Omar" loading="lazy" />
-          <figcaption className="team__tag">
-            <strong className="display">Omar</strong>
-            <span>{t('team.omar')}</span>
-          </figcaption>
-        </figure>
-        <div className="team__crew">
+        <div className="team__row">
           {CREW.map((m) => (
-            <figure className="team__member" key={m.id}>
-              <img src={`/img/team/${m.id}.webp`} alt={m.name} loading="lazy" />
+            <figure className={`team__member ${m.id === 'omar' ? 'team__captain' : ''}`} key={m.id}>
+              <div className="team__shot">
+                <img src={`/img/team/${m.id}.webp`} alt={m.name} width={m.w} height={m.h} loading="lazy" />
+                <span className="team__scan" aria-hidden />
+                <span className="team__flash" aria-hidden />
+              </div>
               <figcaption className="team__tag">
                 <strong className="display">{m.name}</strong>
                 <span>{t(m.nick)}</span>
