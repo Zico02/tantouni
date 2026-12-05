@@ -15,6 +15,7 @@ export const SITE = {
     youtube: 'https://www.youtube.com/@omarpechevlog1230',
     instagram: 'https://www.instagram.com/omarpechevlog/',
     facebook: 'https://www.facebook.com/p/Omar-p%C3%AAche-vlog-100063479772521/',
+    tiktok: 'https://www.tiktok.com/@omarpechevlog',
   },
   // Verified videos from the channel (shown on the home page).
   videos: [

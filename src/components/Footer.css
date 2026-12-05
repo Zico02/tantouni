@@ -36,7 +36,27 @@
   border: 1px solid var(--line);
   transition: background 0.2s, color 0.2s, transform 0.2s;
 }
-.footer__social a:hover { background: var(--sun); color: var(--ink); transform: translateY(-3px); }
+/* hover: the brand colour pops in from the centre, a ring pulses out and the icon does a little wiggle */
+.footer__social a { position: relative; isolation: isolate; transition: color 0.25s, transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1), border-color 0.25s; }
+.footer__social a::before {
+  content: ''; position: absolute; inset: -1px; border-radius: 50%; z-index: -1;
+  background: var(--brand); transform: scale(0); transition: transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.footer__social a::after {
+  content: ''; position: absolute; inset: -1px; border-radius: 50%; pointer-events: none;
+  border: 2px solid var(--ring); opacity: 0;
+}
+.footer__social a:hover, .footer__social a:focus-visible { color: #fff; border-color: transparent; transform: translateY(-4px) scale(1.1); }
+.footer__social a:hover::before, .footer__social a:focus-visible::before { transform: scale(1); }
+.footer__social a:hover::after, .footer__social a:focus-visible::after { animation: social-ring 0.9s ease-out; }
+.footer__social a:hover svg { animation: social-wiggle 0.5s ease; }
+.footer__social a[data-net='youtube'] { --brand: #ff0000; --ring: #ff4d4d; }
+.footer__social a[data-net='instagram'] { --brand: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%); --ring: #fd5949; }
+.footer__social a[data-net='facebook'] { --brand: #1877f2; --ring: #4c97ff; }
+.footer__social a[data-net='tiktok'] { --brand: #000; --ring: #25f4ee; }
+.footer__social a[data-net='tiktok']:hover svg { filter: drop-shadow(-1.5px -1.5px 0 #25f4ee) drop-shadow(1.5px 1.5px 0 #fe2c55); }
+@keyframes social-ring { from { opacity: 0.9; transform: scale(1); } to { opacity: 0; transform: scale(1.6); } }
+@keyframes social-wiggle { 0%, 100% { rotate: 0deg; } 30% { rotate: -12deg; } 60% { rotate: 9deg; } }
 .footer__bottom {
   display: flex;
   justify-content: space-between;

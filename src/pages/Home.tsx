@@ -217,7 +217,7 @@ function Captain() {
             <Link to="/palmares" className="btn sm">🏆 {t('palmares.see')}</Link>
             {(Object.keys(SITE.socials) as (keyof typeof SITE.socials)[]).map((k) => (
               <a key={k} href={SITE.socials[k]} target="_blank" rel="noreferrer" className="btn ghost sm">
-                <SocialIcon name={k} /> {k[0].toUpperCase() + k.slice(1)}
+                <SocialIcon name={k} /> {{ youtube: 'YouTube', instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok' }[k]}
               </a>
             ))}
           </div>
