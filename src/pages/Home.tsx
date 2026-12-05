@@ -315,6 +315,58 @@ function Giants() {
   );
 }
 
+// "Meet La Team": the captain shows up first in the middle, then his name,
+// then the three others all at once; the group photo closes the section.
+const CREW = [
+  { id: 'bassam', name: 'Bassam', nick: 'team.bassam' },
+  { id: 'yasser', name: 'Yasser', nick: 'team.yasser' },
+  { id: 'othmane', name: 'Othmane', nick: 'team.othmane' },
+] as const;
+
+function Team() {
+  const { t } = useTranslation();
+  const ref = useRef<HTMLElement>(null);
+  useGSAP(
+    () => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      gsap.timeline({ scrollTrigger: { trigger: '.team__captain', start: 'top 80%', once: true } })
+        .from('.team__captain img', { y: 90, scale: 0.85, opacity: 0, filter: 'blur(8px)', duration: 1.1, ease: 'power3.out' })
+        .from('.team__captain .team__tag', { y: 24, opacity: 0, duration: 0.6, ease: 'power2.out' }, '-=0.25')
+        .from('.team__crew .team__member', { y: 80, opacity: 0, scale: 0.92, duration: 0.9, ease: 'power3.out' }, '+=0.15');
+      gsap.from('.team__group', { scrollTrigger: { trigger: '.team__group', start: 'top 85%', once: true }, y: 60, opacity: 0, scale: 0.94, duration: 1, ease: 'power3.out' });
+    },
+    { scope: ref },
+  );
+  return (
+    <section className="section team" ref={ref}>
+      <div className="container team__inner">
+        <span className="kicker team__kicker" data-reveal>{t('team.kicker')}</span>
+        <h2 className="h2 team__title" data-reveal>{gold(t('team.title'))}</h2>
+        <span className="team__rule" data-reveal />
+        <figure className="team__member team__captain">
+          <img src="/img/team/omar.webp" alt="Omar" loading="lazy" />
+          <figcaption className="team__tag">
+            <strong className="display">Omar</strong>
+            <span>{t('team.omar')}</span>
+          </figcaption>
+        </figure>
+        <div className="team__crew">
+          {CREW.map((m) => (
+            <figure className="team__member" key={m.id}>
+              <img src={`/img/team/${m.id}.webp`} alt={m.name} loading="lazy" />
+              <figcaption className="team__tag">
+                <strong className="display">{m.name}</strong>
+                <span>{t(m.nick)}</span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+        <img className="team__group" src="/img/team/group.webp" alt={t('team.group')} loading="lazy" />
+      </div>
+    </section>
+  );
+}
+
 function Experience() {
   const { t } = useTranslation();
   const ref = useRef<HTMLElement>(null);
@@ -510,6 +562,7 @@ export default function Home() {
         <Giants />
         <Season />
       </JigJourney>
+      <Team />
       <Experience />
       <Teaser />
       <Offer />

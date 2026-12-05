@@ -398,3 +398,27 @@
 .giant p { max-width: 30ch; }
 @media (max-width: 900px) {
 }
+
+/* ---------- Meet La Team ---------- */
+.team { text-align: center; overflow: hidden; }
+.team__inner { display: grid; justify-items: center; }
+.team__kicker { justify-content: center; }
+.team__title { margin-bottom: 18px; }
+.team__rule { display: block; width: 84px; height: 3px; border-radius: 3px; background: var(--gold); margin-bottom: clamp(30px, 5vw, 60px); }
+.team__member { margin: 0; display: grid; justify-items: center; gap: 14px; position: relative; }
+/* a soft blue light on the floor under each one */
+.team__member::before {
+  content: ''; position: absolute; left: 50%; bottom: 74px; width: 70%; height: 40px; translate: -50% 0;
+  background: radial-gradient(closest-side, rgba(72, 200, 255, 0.35), transparent); filter: blur(6px); z-index: -1;
+}
+.team__member img { height: clamp(280px, 34vw, 460px); width: auto; max-width: none; filter: drop-shadow(0 24px 30px rgba(0, 0, 0, 0.45)); }
+.team__captain img { height: clamp(340px, 42vw, 560px); }
+.team__tag { display: grid; gap: 4px; justify-items: center; }
+.team__tag strong { font-size: clamp(22px, 2.4vw, 32px); letter-spacing: 0.02em; }
+.team__tag span { font-size: 13px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); }
+.team__captain .team__tag strong { font-size: clamp(28px, 3.2vw, 44px); }
+.team__crew { display: grid; grid-template-columns: repeat(3, auto); justify-content: center; gap: clamp(20px, 5vw, 80px); margin-top: clamp(40px, 6vw, 80px); }
+.team__group { width: min(980px, 100%); height: auto; margin-top: clamp(50px, 7vw, 100px); filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.5)); }
+@media (max-width: 720px) {
+  .team__crew { grid-template-columns: 1fr; gap: 40px; }
+}

@@ -78,6 +78,7 @@ export const api = {
   createFish: (fish: Partial<Fish>) => request<Fish>('/api/admin/fish', { method: 'POST', body: json(fish) }, true),
   updateFish: (id: string, fish: Partial<Fish>) =>
     request<Fish>(`/api/admin/fish/${id}`, { method: 'PUT', body: json(fish) }, true),
+  reorderFish: (ids: string[]) => request<void>('/api/admin/fish-order', { method: 'PUT', body: json({ ids }) }, true),
   deleteFish: (id: string) => request<void>(`/api/admin/fish/${id}`, { method: 'DELETE' }, true),
   upload: (file: File) => {
     const fd = new FormData();

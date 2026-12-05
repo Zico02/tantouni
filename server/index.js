@@ -406,6 +406,19 @@ app.post('/api/admin/fish', async (req, res) => {
   res.status(201).json(fish);
 });
 
+// new order of the whole board after a drag and drop in the admin: ids from first to last
+app.put('/api/admin/fish-order', async (req, res) => {
+  const ids = Array.isArray(req.body?.ids) ? req.body.ids : null;
+  if (!ids) return res.status(400).json({ error: 'missing_ids' });
+  const pos = new Map(ids.map((id, i) => [id, i]));
+  // fish not in the list (should not happen) keep their place after the others
+  const rest = db().fish.filter((f) => !pos.has(f.id)).sort((a, b) => a.order - b.order);
+  for (const f of db().fish) if (pos.has(f.id)) f.order = pos.get(f.id);
+  rest.forEach((f, i) => { f.order = ids.length + i; });
+  await save();
+  res.status(204).end();
+});
+
 app.put('/api/admin/fish/:id', async (req, res) => {
   const fish = db().fish.find((f) => f.id === req.params.id);
   if (!fish) return res.status(404).json({ error: 'not_found' });
