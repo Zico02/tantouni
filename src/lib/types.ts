@@ -164,4 +164,6 @@ export interface SeaDay {
   wave: number; period: number; waveDir: number; swell: number;
   /** max wind and gusts (km/h), dominant wind direction (°), WMO weather code, max temp (°C), rain (mm) */
   wind: number | null; gust: number | null; windDir: number | null; code: number | null; temp: number | null; rain: number | null;
+  /** average water temperature of the day (°C) */
+  water?: number | null;
 }

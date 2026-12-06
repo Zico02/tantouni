@@ -69,7 +69,9 @@ export const api = {
   updateReservation: (id: string, patch: Partial<Pick<Reservation, 'status' | 'adminNotes'>>) =>
     request<Reservation>(`/api/admin/reservations/${id}`, { method: 'PATCH', body: json(patch) }, true),
   deleteReservation: (id: string) => request<void>(`/api/admin/reservations/${id}`, { method: 'DELETE' }, true),
-  sea: (spot: 'mohammedia' | 'rabat') => request<{ spot: string; updated: number; days: SeaDay[]; stale?: boolean }>(`/api/admin/sea?spot=${spot}`, {}, true),
+  sea: (place: { spot: string } | { lat: number; lon: number }) =>
+    request<{ spot: string | null; updated: number; days: SeaDay[]; stale?: boolean }>(`/api/admin/sea?${'spot' in place ? `spot=${place.spot}` : `lat=${place.lat}&lon=${place.lon}`}`, {}, true),
+  seaSearch: (q: string) => request<{ name: string; region: string; lat: number; lon: number }[]>(`/api/admin/sea/search?q=${encodeURIComponent(q)}`, {}, true),
   blocked: () => request<BlockedDay[]>('/api/admin/blocked', {}, true),
   block: (date: string, reason: string, type: 'blocked' | 'weather' = 'blocked') =>
     request<{ date: string; affected: number }>('/api/admin/blocked', { method: 'POST', body: json({ date, reason, type }) }, true),

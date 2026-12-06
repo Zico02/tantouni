@@ -323,46 +323,83 @@ app.post('/api/admin/blocked', async (req, res) => {
 });
 
 // ---------- sea & weather forecast (Open-Meteo: free, no key) ----------
-// Points just offshore, where the boats fish. Only these coordinates are sent.
+// Points just offshore, where the boats fish. Only coordinates (or the searched place name) are sent.
 const SPOTS = {
-  mohammedia: { lat: 33.74, lon: -7.45 },
-  rabat: { lat: 34.06, lon: -6.88 },
+  david: { label: 'Plage David', lat: 33.8, lon: -7.22 },
+  rabat: { label: 'Plage Rabat', lat: 34.05, lon: -6.86 },
 };
-const seaCache = new Map(); // spot -> { at, data }
+SPOTS.mohammedia = SPOTS.david; // old name, kept for saved links
+const seaCache = new Map(); // "lat,lon" -> { at, data }
 const SEA_TTL_MS = 30 * 60 * 1000;
 
-async function seaForecast(spot) {
-  const { lat, lon } = SPOTS[spot];
-  const tz = 'timezone=Africa%2FCasablanca&forecast_days=7';
+async function seaForecast(lat, lon) {
+  const tz = 'timezone=Africa%2FCasablanca&forecast_days=16';
   const [marine, weather] = await Promise.all([
-    fetch(`https://marine-api.open-meteo.com/v1/marine?latitude=${lat}&longitude=${lon}&daily=wave_height_max,wave_period_max,wave_direction_dominant,swell_wave_height_max&${tz}`).then((r) => r.json()),
+    fetch(`https://marine-api.open-meteo.com/v1/marine?latitude=${lat}&longitude=${lon}&daily=wave_height_max,wave_period_max,wave_direction_dominant,swell_wave_height_max&hourly=sea_surface_temperature&${tz}`).then((r) => r.json()),
     fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=weather_code,temperature_2m_max,precipitation_sum,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant&wind_speed_unit=kmh&${tz}`).then((r) => r.json()),
   ]);
   const m = marine.daily, w = weather.daily;
   if (!m?.time || !w?.time) throw new Error('bad_forecast');
-  return m.time.map((date, i) => {
+  // water temperature: the day's average of the hourly values
+  const water = new Map();
+  (marine.hourly?.time ?? []).forEach((t, i) => {
+    const v = marine.hourly.sea_surface_temperature?.[i];
+    if (v == null) return;
+    const d = t.slice(0, 10), cur = water.get(d) ?? [0, 0];
+    water.set(d, [cur[0] + v, cur[1] + 1]);
+  });
+  const days = m.time.map((date, i) => {
     const j = w.time.indexOf(date);
+    const wt = water.get(date);
     return {
       date,
       wave: m.wave_height_max[i], period: m.wave_period_max[i], waveDir: m.wave_direction_dominant[i], swell: m.swell_wave_height_max[i],
       wind: j >= 0 ? w.wind_speed_10m_max[j] : null, gust: j >= 0 ? w.wind_gusts_10m_max[j] : null,
       windDir: j >= 0 ? w.wind_direction_10m_dominant[j] : null, code: j >= 0 ? w.weather_code[j] : null,
       temp: j >= 0 ? w.temperature_2m_max[j] : null, rain: j >= 0 ? w.precipitation_sum[j] : null,
+      water: wt ? Math.round((wt[0] / wt[1]) * 10) / 10 : null,
     };
-  });
+  }).filter((d) => d.wave != null); // the wave forecast stops a few days before the weather one
+  if (!days.length) throw new Error('no_sea'); // too far from the sea
+  return days;
 }
 
+// ?spot=david|rabat, or ?lat=..&lon=.. for a place found with the search
 app.get('/api/admin/sea', async (req, res) => {
-  const spot = SPOTS[req.query.spot] ? req.query.spot : 'mohammedia';
-  const hit = seaCache.get(spot);
+  let lat, lon, spot = null;
+  if (req.query.lat !== undefined && req.query.lon !== undefined) {
+    lat = Math.round(Number(req.query.lat) * 100) / 100;
+    lon = Math.round(Number(req.query.lon) * 100) / 100;
+    if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return res.status(400).json({ error: 'bad_place' });
+  } else {
+    spot = SPOTS[req.query.spot] ? req.query.spot : 'david';
+    ({ lat, lon } = SPOTS[spot]);
+  }
+  const key = `${lat},${lon}`;
+  const hit = seaCache.get(key);
   if (hit && Date.now() - hit.at < SEA_TTL_MS) return res.json({ spot, updated: hit.at, days: hit.data });
   try {
-    const data = await seaForecast(spot);
-    seaCache.set(spot, { at: Date.now(), data });
+    const data = await seaForecast(lat, lon);
+    if (seaCache.size > 200) seaCache.clear();
+    seaCache.set(key, { at: Date.now(), data });
     res.json({ spot, updated: Date.now(), days: data });
-  } catch {
+  } catch (e) {
     if (hit) return res.json({ spot, updated: hit.at, days: hit.data, stale: true });
-    res.status(502).json({ error: 'forecast_unavailable' });
+    res.status(e.message === 'no_sea' ? 404 : 502).json({ error: e.message === 'no_sea' ? 'no_sea' : 'forecast_unavailable' });
+  }
+});
+
+// place search for the sea conditions (Open-Meteo geocoding)
+app.get('/api/admin/sea/search', async (req, res) => {
+  const q = String(req.query.q ?? '').trim().slice(0, 60);
+  if (q.length < 2) return res.json([]);
+  try {
+    const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=8&language=fr`).then((x) => x.json());
+    const list = (r.results ?? []).map((p) => ({ name: p.name, region: [p.admin1, p.country].filter(Boolean).join(', '), lat: p.latitude, lon: p.longitude, ma: p.country_code === 'MA', pop: p.population ?? 0 }));
+    list.sort((x, y) => Number(y.ma) - Number(x.ma) || y.pop - x.pop); // Moroccan places first, then the biggest towns
+    res.json(list.slice(0, 6).map(({ ma, pop, ...p }) => p));
+  } catch {
+    res.status(502).json({ error: 'search_unavailable' });
   }
 });
 

@@ -3,7 +3,7 @@ import Calendar, { iso } from '../components/Calendar';
 import { api } from '../lib/api';
 import { SITE } from '../lib/site';
 import type { BlockedDay, Reservation, SeaDay } from '../lib/types';
-import SeaPanel, { SeaLine, seaVerdict, type Spot } from './SeaPanel';
+import SeaPanel, { PLACES, SeaLine, seaVerdict, type Place } from './SeaPanel';
 import { frDate } from './Admin';
 import { Bolt } from '../components/icons';
 
@@ -21,16 +21,18 @@ export default function AvailabilityTab({ onAuthError }: { onAuthError: (e: unkn
   const [reason, setReason] = useState('');
   const [range, setRange] = useState({ from: '', to: '', reason: '' });
   const [note, setNote] = useState('');
-  const [spot, setSpot] = useState<Spot>(() => { try { return (localStorage.getItem('tantouni-sea-spot') as Spot) || 'mohammedia'; } catch { return 'mohammedia'; } });
+  // sea conditions: always Plage David when the page opens
+  const [place, setPlace] = useState<Place>(PLACES[0]);
   const [sea, setSea] = useState<{ days: SeaDay[]; updated: number; stale?: boolean } | null>(null);
-  const [seaErr, setSeaErr] = useState(false);
+  const [seaErr, setSeaErr] = useState<false | 'no_sea' | 'down'>(false);
   useEffect(() => {
     let live = true;
     setSea(null); setSeaErr(false);
-    try { localStorage.setItem('tantouni-sea-spot', spot); } catch { /* private mode */ }
-    api.sea(spot).then((r) => live && setSea(r)).catch((e) => { if (live) { setSeaErr(true); onAuthError(e); } });
+    api.sea('spot' in place ? { spot: place.spot } : { lat: place.lat, lon: place.lon })
+      .then((r) => live && setSea(r))
+      .catch((e) => { if (live) { setSeaErr(e instanceof Error && e.message === 'no_sea' ? 'no_sea' : 'down'); onAuthError(e); } });
     return () => { live = false; };
-  }, [spot, onAuthError]);
+  }, [place, onAuthError]);
   const seaMap = useMemo(() => new Map((sea?.days ?? []).map((d) => [d.date, d])), [sea]);
 
   const load = () => Promise.all([api.blocked(), api.reservations()]).then(([b, r]) => { setBlocked(b); setRes(r); }).catch(onAuthError);
@@ -86,6 +88,8 @@ export default function AvailabilityTab({ onAuthError }: { onAuthError: (e: unkn
       </header>
       {note && <p className="adm-note">{note}</p>}
 
+      <SeaPanel days={sea?.days ?? null} place={place} onPlace={setPlace} selected={selected} onSelect={setSelected} updated={sea?.updated ?? null} error={seaErr} stale={!!sea?.stale} blocked={blockedMap} />
+
       <div className="adm-avail">
         <div className="adm-card">
           <Calendar
@@ -129,7 +133,6 @@ export default function AvailabilityTab({ onAuthError }: { onAuthError: (e: unkn
             </div>
           </div>
 
-          <SeaPanel days={sea?.days ?? null} spot={spot} onSpot={setSpot} selected={selected} onSelect={setSelected} updated={sea?.updated ?? null} error={seaErr} stale={!!sea?.stale} />
           <div className="adm-card">
             {selected ? (
               <>
