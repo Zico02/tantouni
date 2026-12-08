@@ -48,7 +48,7 @@ const fr = {
     cta: 'Ouvrir le tableau',
   },
   videos: { kicker: 'Sur la chaîne', title: 'Les dernières *aventures*', watch: 'Regarder sur YouTube' },
-  cta: { title: 'Prêt à crier *TANTOUNI* ?', text: 'Les places partent vite : 10 pêcheurs par jour seulement.', button: 'Réserver maintenant' },
+  cta: { title: 'Prêt à crier *TANTOUNI* ?', text: 'Les places partent vite : 10 pêcheurs par jour seulement.', button: 'Réserver maintenant' },
   footer: { rights: 'Tous droits réservés.', follow: 'Suivez les aventures', admin: 'Espace capitaine' },
   book: {
     kicker: 'Réservation',

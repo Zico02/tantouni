@@ -121,3 +121,15 @@
 .flag { flex: none; display: block; border-radius: 3px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18); }
 .lang__menu button { gap: 10px; }
 .lang__menu button span { flex: 1; }
+
+/* phone menu: a solid panel, so the page behind never shows through the links */
+.nav.is-menu { background: rgba(2, 13, 34, 0.98); }
+.nav__mobile { max-height: calc(100dvh - 80px); overflow-y: auto; }
+.nav__mobile a:not(.btn) { padding: 16px 6px; display: flex; align-items: center; justify-content: space-between; }
+.nav__mobile a:not(.btn)::after { content: '›'; font-size: 22px; line-height: 1; color: var(--muted); }
+.nav__mobile a.active { color: #e3b54b; }
+.nav__mobile a.active::after { color: #e3b54b; }
+@media (max-width: 480px) {
+  .nav__inner { gap: 12px; padding-block: 10px; }
+  .logo__img { height: 44px; }
+}

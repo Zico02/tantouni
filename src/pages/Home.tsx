@@ -249,9 +249,20 @@ function Season() {
   const ref = useRef<HTMLElement>(null);
   useGSAP(
     () => {
-      gsap.fromTo('.season__img', { yPercent: -4 }, {
-        yPercent: 4, ease: 'none',
-        scrollTrigger: { trigger: ref.current, start: 'top bottom', end: 'bottom top', scrub: true },
+      const mm = gsap.matchMedia();
+      mm.add('(min-width: 701px)', () => {
+        gsap.fromTo('.season__img', { yPercent: -4 }, {
+          yPercent: 4, ease: 'none',
+          scrollTrigger: { trigger: ref.current, start: 'top bottom', end: 'bottom top', scrub: true },
+        });
+      });
+      // phone: the photo is far wider than the screen, so it slides sideways as you scroll,
+      // from the tuna in the left lens to the marlin in the right one
+      mm.add('(max-width: 700px)', () => {
+        gsap.fromTo('.season__img', { objectPosition: '30% 40%' }, {
+          objectPosition: '70% 40%', ease: 'none',
+          scrollTrigger: { trigger: ref.current, start: 'top 80%', end: 'bottom 25%', scrub: true },
+        });
       });
     },
     { scope: ref },

@@ -87,7 +87,7 @@ export default function Nav() {
   );
 
   return (
-    <header className={`nav ${scrolled || menu ? 'is-scrolled' : ''}`}>
+    <header className={`nav ${scrolled || menu ? 'is-scrolled' : ''} ${menu ? 'is-menu' : ''}`}>
       <div className="nav__inner">
         <Logo />
         <nav className="nav__links">{links}</nav>
