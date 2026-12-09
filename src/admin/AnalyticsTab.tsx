@@ -85,7 +85,7 @@ function Columns({ data, title, sub }: { data: Bucket[]; title: string; sub: str
               <g key={d.label}>
                 {hover === i && <rect x={L + band * i + 2} y={T} width={band - 4} height={H - T - B} className="an-hoverband" />}
                 {path && <path d={path} fill={C.confirmed} opacity={hover === null || hover === i ? 1 : 0.55} />}
-                <text x={cx} y={H - 10} textAnchor="middle" className={`an-tick ${d.current ? 'is-current' : ''}`}>{d.label}</text>
+                <text x={cx} y={H - 10} textAnchor="middle" className={`an-tick ${d.current ? 'is-current' : ''}`}>{band < 34 ? d.label.slice(0, 1) : d.label}</text>
                 {i === peak && d.revenue > 0 && (
                   <text x={cx} y={top - 7} textAnchor="middle" className="an-label">{compact(d.revenue)}</text>
                 )}

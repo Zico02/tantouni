@@ -582,3 +582,11 @@
 
 /* a taller ending so the sea floor photo shows */
 .home .final { padding-block: clamp(110px, 14vw, 200px); }
+
+/* booking, catch board and videos: the same sunlit underwater photo, faded into the page at both ends */
+.home .offer, .home .teaser, .home .videos {
+  background:
+    linear-gradient(180deg, var(--abyss) 0%, rgba(1, 10, 28, 0.2) 18%, rgba(1, 10, 28, 0.15) 75%, var(--abyss) 100%),
+    url('/img/dive/gear-bg.webp') center top / cover no-repeat,
+    var(--abyss);
+}

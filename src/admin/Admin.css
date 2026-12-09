@@ -512,3 +512,62 @@
   .adm-fishrow.has-handle { grid-template-columns: 40px 80px 1fr; }
   .adm-fishrow.has-handle .adm-switch, .adm-fishrow.has-handle .adm-fishrow__actions { grid-column: span 3; }
 }
+
+/* ---------- admin on a phone ---------- */
+@media (max-width: 800px) {
+  .adm { grid-template-columns: minmax(0, 1fr); }
+  .adm__side, .adm__main { min-width: 0; }
+  .adm__nav { min-width: 0; }
+  /* one column that never grows wider than the screen (charts and calendars measure themselves) */
+  .adm-avail, .an-grid, .an-grid--half { grid-template-columns: minmax(0, 1fr); }
+  .adm-card, .an-card, .adm-avail__side { min-width: 0; }
+  /* a slim sticky top bar: logo + two small buttons, then the sections as one swipeable row of chips */
+  .adm__side {
+    position: sticky; top: 0; z-index: 40; gap: 10px 12px; padding: 10px 14px 8px;
+    background: rgba(4, 30, 74, 0.96); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-inline-end: 0; border-bottom: 1px solid var(--line);
+  }
+  .adm__side .logo__img { height: 38px; }
+  .adm__foot { gap: 6px; }
+  .adm__foot .btn.sm { padding: 7px 11px; font-size: 12px; min-height: 0; }
+  .adm__nav {
+    flex-wrap: nowrap; overflow-x: auto; gap: 6px; margin-inline: -14px; padding: 2px 14px 4px;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .adm__nav::-webkit-scrollbar { display: none; }
+  .adm__nav a { flex: none; white-space: nowrap; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line); gap: 7px; }
+  .adm__nav a svg { width: 15px; height: 15px; }
+  .adm__nav a.adm__sub { margin: 0; padding: 8px 12px; font-size: 13px; }
+  .adm__main { padding: 18px 14px 40px; }
+  .adm-page__head { gap: 12px; margin-bottom: 18px; }
+  .adm-page__head h1 { font-size: 27px; }
+  .adm-page__head p { font-size: 14px; }
+  .adm-page__head > .btn, .adm-head-actions { width: 100%; }
+  .adm-head-actions .btn { flex: 1; justify-content: center; }
+  /* segmented filters scroll sideways instead of pushing the page wider */
+  .adm-seg { display: flex; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .adm-seg::-webkit-scrollbar { display: none; }
+  .adm-seg button { flex: none; white-space: nowrap; padding: 8px 11px; }
+  .adm-stats { gap: 10px; }
+  /* calendar: each day shows a small coloured dot for the sea instead of the wave height */
+  .cal__sea { font-size: 0; width: 8px; height: 8px; padding: 0; margin-top: 3px; border-radius: 50%; background: var(--sea-c); }
+  .adm-cal__n { font-size: 10px; }
+  .adm-range { grid-template-columns: minmax(0, 1fr); }
+  .adm-range input, .adm-avail input { min-width: 0; width: 100%; }
+  .adm-split { grid-template-columns: minmax(0, 1fr); }
+  .adm-card { padding: 16px; }
+}
+@media (max-width: 800px) {
+  /* catch board rows: switch and buttons share one line; the hand handle replaces the up/down arrows */
+  .adm-fishrow.has-handle { grid-template-columns: 40px 72px minmax(0, 1fr); gap: 8px 10px; padding: 10px; }
+  .adm-fishrow.has-handle .adm-switch { grid-column: 1 / span 2; }
+  .adm-fishrow.has-handle .adm-fishrow__actions { grid-column: 3; justify-self: end; gap: 5px; }
+  .adm-fishrow.has-handle .adm-fishrow__actions .adm-icon-btn[title="Monter"],
+  .adm-fishrow.has-handle .adm-fishrow__actions .adm-icon-btn[title="Descendre"] { display: none; }
+  .adm-fishrow .btn.sm { padding: 7px 11px; font-size: 12.5px; }
+  .adm-fishrow__img { height: 46px; }
+  .adm-fishrow__img img { max-height: 46px; }
+  .adm-fishrow__name b { font-size: 15px; }
+  .adm-fishrow__name small { font-size: 12px; }
+}
+@media (max-width: 800px) { .adm-fishrow.has-handle .adm-switch { width: max-content; white-space: nowrap; } }
