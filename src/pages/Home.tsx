@@ -409,6 +409,38 @@ function Team() {
   );
 }
 
+// "Venez les mains vides": everything is on board, six cards
+const GEAR = ['rods', 'reels', 'lures', 'spots', 'boats', 'tips'] as const;
+const GEAR_IMG: Record<(typeof GEAR)[number], string> = {
+  rods: 'rods', reels: 'reels', lures: 'lures', spots: 'sonar', boats: 'boats', tips: 'tips',
+};
+
+function Gear() {
+  const { t } = useTranslation();
+  return (
+    <section className="section gear">
+      <div className="container">
+        <div className="gear__head">
+          <span className="kicker gear__kicker" data-reveal>{t('gear.kicker')}</span>
+          <h2 className="h2" data-reveal>{gold(t('gear.title'))}</h2>
+          <p className="lead" data-reveal>{t('gear.text')}</p>
+        </div>
+        <div className="gear__grid">
+          {GEAR.map((k, i) => (
+            <article key={k} className={`gear__item gear__item--${k}`} data-reveal data-reveal-delay={(i % 3) * 0.1}>
+              <div className="gear__img">
+                <img src={`/img/gear/${GEAR_IMG[k]}.webp`} alt="" loading="lazy" />
+              </div>
+              <h3>{t(`gear.${k}.t`)}</h3>
+              <p>{t(`gear.${k}.d`)}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function Experience() {
   const { t } = useTranslation();
   const ref = useRef<HTMLElement>(null);
@@ -606,8 +638,9 @@ export default function Home() {
       </JigJourney>
       <Team />
       <Experience />
-      <Teaser />
+      <Gear />
       <Offer />
+      <Teaser />
       <Videos />
       <FinalCta />
     </div>
