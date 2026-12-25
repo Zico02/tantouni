@@ -54,7 +54,7 @@ const fr = {
   book: {
     kicker: 'Réservation',
     title: 'Réservez votre sortie',
-    sub: '1000 DH par personne · 2 bateaux · 5 pêcheurs par bateau',
+    sub: '{{price}} DH par personne · 2 bateaux · 5 pêcheurs par bateau',
     step1: 'Choisissez votre date',
     step2: 'Nombre de pêcheurs',
     step3: 'Vos coordonnées',
@@ -72,6 +72,7 @@ const fr = {
     summary: { title: 'Récapitulatif', date: 'Date', people: 'Pêcheurs', total: 'Total', note: "Omar vous contacte pour confirmer l'heure de départ et le paiement." },
     success: { title: 'Réservation envoyée', text: 'Omar va vous contacter très vite pour confirmer votre sortie.', ref: 'Votre référence', again: 'Nouvelle réservation' },
     errors: {
+      price_changed: "Le prix de la sortie vient de changer. Vérifiez le nouveau total, puis validez à nouveau.",
       family_unavailable: 'Pour Family vs Family, les deux bateaux doivent être libres ce jour-là. Choisissez une autre date.',
       missing_fields: 'Merci de remplir votre nom et votre téléphone.',
       bad_date: 'Cette date n\'est plus réservable.',
@@ -175,7 +176,7 @@ const en: Dict = {
   book: {
     kicker: 'Booking',
     title: 'Book your trip',
-    sub: '1000 DH per person · 2 boats · 5 anglers per boat',
+    sub: '{{price}} DH per person · 2 boats · 5 anglers per boat',
     step1: 'Pick your date',
     step2: 'Number of anglers',
     step3: 'Your details',
@@ -193,6 +194,7 @@ const en: Dict = {
     summary: { title: 'Summary', date: 'Date', people: 'Anglers', total: 'Total', note: 'Omar will contact you to confirm departure time and payment.' },
     success: { title: 'Booking sent', text: 'Omar will contact you very soon to confirm your trip.', ref: 'Your reference', again: 'New booking' },
     errors: {
+      price_changed: "The trip price has just changed. Check the new total, then confirm again.",
       family_unavailable: 'For Family vs Family, both boats must be free that day. Please pick another date.',
       missing_fields: 'Please fill in your name and phone.',
       bad_date: 'This date can no longer be booked.',
@@ -294,7 +296,7 @@ const ar: Dict = {
   book: {
     kicker: 'الحجز',
     title: 'احجز رحلتك',
-    sub: '1000 درهم للشخص · قاربان · 5 صيادين لكل قارب',
+    sub: '{{price}} درهم للشخص · قاربان · 5 صيادين لكل قارب',
     step1: 'اختر التاريخ',
     step2: 'عدد الصيادين',
     step3: 'معلوماتك',
@@ -312,6 +314,7 @@ const ar: Dict = {
     summary: { title: 'الملخص', date: 'التاريخ', people: 'الصيادون', total: 'المجموع', note: 'سيتصل بك عمر لتأكيد وقت الانطلاق والدفع.' },
     success: { title: 'تم إرسال الحجز', text: 'سيتصل بك عمر قريبًا جدًا لتأكيد رحلتك.', ref: 'مرجعك', again: 'حجز جديد' },
     errors: {
+      price_changed: "تغيّر سعر الرحلة للتو. تحقق من المجموع الجديد ثم أكّد من جديد.",
       family_unavailable: 'لعرض عائلة ضد عائلة، يجب أن يكون القاربان فارغين في ذلك اليوم. اختر تاريخًا آخر.',
       missing_fields: 'المرجو إدخال الاسم ورقم الهاتف.',
       bad_date: 'لم يعد بالإمكان حجز هذا التاريخ.',
@@ -413,7 +416,7 @@ const es: Dict = {
   book: {
     kicker: 'Reserva',
     title: 'Reserva tu salida',
-    sub: '1000 DH por persona · 2 barcos · 5 pescadores por barco',
+    sub: '{{price}} DH por persona · 2 barcos · 5 pescadores por barco',
     step1: 'Elige tu fecha',
     step2: 'Número de pescadores',
     step3: 'Tus datos',
@@ -431,6 +434,7 @@ const es: Dict = {
     summary: { title: 'Resumen', date: 'Fecha', people: 'Pescadores', total: 'Total', note: 'Omar te contactará para confirmar la hora de salida y el pago.' },
     success: { title: 'Reserva enviada', text: 'Omar te contactará muy pronto para confirmar tu salida.', ref: 'Tu referencia', again: 'Nueva reserva' },
     errors: {
+      price_changed: "El precio de la salida acaba de cambiar. Revisa el nuevo total y confirma de nuevo.",
       family_unavailable: 'Para Family vs Family, los dos barcos deben estar libres ese día. Elige otra fecha.',
       missing_fields: 'Indica tu nombre y tu teléfono.',
       bad_date: 'Esta fecha ya no se puede reservar.',
@@ -532,7 +536,7 @@ const it: Dict = {
   book: {
     kicker: 'Prenotazione',
     title: 'Prenota la tua uscita',
-    sub: '1000 DH a persona · 2 barche · 5 pescatori per barca',
+    sub: '{{price}} DH a persona · 2 barche · 5 pescatori per barca',
     step1: 'Scegli la data',
     step2: 'Numero di pescatori',
     step3: 'I tuoi dati',
@@ -550,6 +554,7 @@ const it: Dict = {
     summary: { title: 'Riepilogo', date: 'Data', people: 'Pescatori', total: 'Totale', note: "Omar ti contatterà per confermare l'orario di partenza e il pagamento." },
     success: { title: 'Prenotazione inviata', text: 'Omar ti contatterà molto presto per confermare la tua uscita.', ref: 'Il tuo riferimento', again: 'Nuova prenotazione' },
     errors: {
+      price_changed: "Il prezzo dell'uscita è appena cambiato. Controlla il nuovo totale e conferma di nuovo.",
       family_unavailable: 'Per Family vs Family entrambe le barche devono essere libere quel giorno. Scegli un’altra data.',
       missing_fields: 'Inserisci nome e telefono.',
       bad_date: 'Questa data non è più prenotabile.',

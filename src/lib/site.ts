@@ -3,6 +3,7 @@ export const SITE = {
   brand: 'TANTOUNI',
   captain: 'Omar Pêche Vlog',
   port: 'Port de Mohammedia',
+  // Starting prices only: Omar changes them in the admin ("Tarifs"), read them with usePrices().
   pricePerPerson: 1000,
   // "Family vs Family": both boats privatised for the day (must match FAMILY_PRICE in server/index.js)
   familyPrice: 10000,

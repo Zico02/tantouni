@@ -571,3 +571,16 @@
   .adm-fishrow__name small { font-size: 12px; }
 }
 @media (max-width: 800px) { .adm-fishrow.has-handle .adm-switch { width: max-content; white-space: nowrap; } }
+
+/* ---------- tarifs ---------- */
+.adm-prices { display: grid; gap: 16px; max-width: 760px; }
+.adm-prices__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.adm-prices small { color: var(--muted); font-size: 12.5px; }
+.adm-price { position: relative; }
+.adm-price input { width: 100%; padding-inline-end: 58px; font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.adm-price span { position: absolute; inset-inline-end: 18px; top: 50%; translate: 0 -50%; font-weight: 800; color: var(--sun); pointer-events: none; }
+.adm-prices__sum { margin: 0; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--line); background: rgba(1, 10, 28, 0.4); font-size: 14px; color: var(--muted); }
+.adm-prices__sum b { color: var(--text); white-space: nowrap; }
+.adm-prices__msg { margin: 0; }
+.adm-prices__foot { display: flex; justify-content: flex-end; gap: 10px; }
+@media (max-width: 640px) { .adm-prices__row { grid-template-columns: minmax(0, 1fr); } .adm-prices__foot .btn { flex: 1; justify-content: center; } }

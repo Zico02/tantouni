@@ -11,6 +11,7 @@ import JigJourney from '../components/JigJourney';
 import { fishVisual } from '../lib/fishArt';
 import { fishName, useFish } from '../lib/useFish';
 import { SITE } from '../lib/site';
+import { usePrices } from '../lib/usePrices';
 import { currentLang } from '../i18n';
 import './Home.css';
 
@@ -18,6 +19,7 @@ const OceanScene = lazy(() => import('../components/OceanScene'));
 
 function Hero() {
   const { t } = useTranslation();
+  const price = usePrices();
   const ref = useRef<HTMLElement>(null);
   // "Thon & Marlin - la saison des géants." -> keep the glowing second half under the brush logo
   const [, ...rest] = t('hero.tagline').split(/\s+[-–—]\s+/);
@@ -64,7 +66,7 @@ function Hero() {
           <ul className="hero__facts">
             <li><b>100K</b> {t('captain.followers')}</li>
             <li><b>{t('captain.igfaValue')}</b> {t('captain.igfa')}</li>
-            <li><b>{SITE.pricePerPerson} {SITE.currency}</b> {t('offer.perPerson')}</li>
+            <li><b>{price.person} {SITE.currency}</b> {t('offer.perPerson')}</li>
           </ul>
         </div>
       </div>
@@ -496,6 +498,7 @@ function Experience() {
 
 function Offer() {
   const { t } = useTranslation();
+  const price = usePrices();
   const includes = t('offer.includes', { returnObjects: true }) as string[];
   return (
     <section className="section offer">
@@ -504,7 +507,7 @@ function Offer() {
           <span className="kicker">{t('offer.kicker')}</span>
           <h2 className="h2">{gold(t('offer.title'))}</h2>
           <div className="offer__price">
-            <b className="display">{SITE.pricePerPerson}</b>
+            <b className="display">{price.person}</b>
             <span><em className="display">{SITE.currency}</em>{t('offer.perPerson')}</span>
           </div>
           <ul className="offer__list">

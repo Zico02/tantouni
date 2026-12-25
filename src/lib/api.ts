@@ -38,10 +38,10 @@ async function request<T>(url: string, init: RequestInit = {}, admin = false): P
 const json = (body: unknown) => JSON.stringify(body);
 
 export const api = {
-  config: () => request<{ price: number; boats: number; seatsPerBoat: number; today: string }>('/api/config'),
+  config: () => request<{ price: number; familyPrice: number; boats: number; seatsPerBoat: number; today: string }>('/api/config'),
   availability: (from: string, to: string) =>
     request<{ today: string; firstBookable: string; days: Record<string, DayAvailability> }>(`/api/availability?from=${from}&to=${to}`),
-  reserve: (body: { name: string; phone: string; email: string; message: string; date: string; people: number; lang: string; formula?: 'standard' | 'family' }) =>
+  reserve: (body: { name: string; phone: string; email: string; message: string; date: string; people: number; lang: string; formula?: 'standard' | 'family'; expectedTotal?: number }) =>
     request<{ ref: string; date: string; people: number; total: number; formula?: 'standard' | 'family'; allocation: { boat: number; seats: number }[] }>(
       '/api/reservations', { method: 'POST', body: json(body) }),
   fish: () => request<Fish[]>('/api/fish'),
@@ -63,8 +63,9 @@ export const api = {
   deleteOrder: (id: string) => request<void>(`/api/admin/orders/${id}`, { method: 'DELETE' }, true),
 
   login: (password: string) => request<{ token: string }>('/api/admin/login', { method: 'POST', body: json({ password }) }),
+  savePrices: (p: { person: number; family: number }) => request<{ person: number; family: number }>('/api/admin/prices', { method: 'PUT', body: json(p) }, true),
   reservations: () => request<Reservation[]>('/api/admin/reservations', {}, true),
-  createReservation: (body: { name: string; phone: string; email: string; message: string; date: string; people: number; status: Reservation['status']; formula?: 'standard' | 'family' }) =>
+  createReservation: (body: { name: string; phone: string; email: string; message: string; date: string; people: number; status: Reservation['status']; formula?: 'standard' | 'family'; expectedTotal?: number }) =>
     request<Reservation>('/api/admin/reservations', { method: 'POST', body: json(body) }, true),
   updateReservation: (id: string, patch: Partial<Pick<Reservation, 'status' | 'adminNotes'>>) =>
     request<Reservation>(`/api/admin/reservations/${id}`, { method: 'PATCH', body: json(patch) }, true),

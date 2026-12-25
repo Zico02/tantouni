@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { api, ApiError } from '../lib/api';
 import { scrollLock } from '../lib/motion';
 import { SITE } from '../lib/site';
+import { refreshPrices, usePrices } from '../lib/usePrices';
 import type { DayAvailability, Reservation } from '../lib/types';
 import { dh, frDate } from './Admin';
 
@@ -19,6 +20,7 @@ const tomorrowIso = () => {
 };
 
 const ERRORS: Record<string, string> = {
+  price_changed: 'Les tarifs viennent de changer : vérifiez le nouveau total puis validez.',
   missing_fields: 'Nom et téléphone obligatoires.',
   bad_date: 'Date invalide.',
   bad_people: 'Nombre de personnes invalide (1 à 10).',
@@ -29,6 +31,7 @@ const ERRORS: Record<string, string> = {
 // Booking taken by phone, WhatsApp or on the quay, entered by Omar himself.
 function NewReservation({ onClose, onCreated, onAuthError }: { onClose: () => void; onCreated: (r: Reservation) => void; onAuthError: (e: unknown) => void }) {
   const [f, setF] = useState({ date: todayIso(), people: 1, name: '', phone: '', email: '', message: '', status: 'confirmed' as Reservation['status'], formula: 'standard' as 'standard' | 'family' });
+  const price = usePrices();
   const family = f.formula === 'family';
   const [day, setDay] = useState<DayAvailability | null>(null);
   const [busy, setBusy] = useState(false);
@@ -47,15 +50,16 @@ function NewReservation({ onClose, onCreated, onAuthError }: { onClose: () => vo
 
   const seatsLeft = day ? day.boatsLeft.reduce((a, b) => a + b, 0) : CAP;
   const familyBlocked = family && seatsLeft < CAP;
-  const total = family ? SITE.familyPrice : f.people * SITE.pricePerPerson;
+  const total = family ? price.family : f.people * price.person;
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setBusy(true);
     setErr('');
     try {
-      onCreated(await api.createReservation({ ...f, people: family ? CAP : f.people }));
+      onCreated(await api.createReservation({ ...f, people: family ? CAP : f.people, expectedTotal: total }));
     } catch (e) {
       onAuthError(e);
+      if (e instanceof ApiError && e.message === 'price_changed') await refreshPrices();
       setErr(ERRORS[e instanceof ApiError ? e.message : ''] ?? "Impossible d'enregistrer la réservation.");
     }
     setBusy(false);
@@ -88,7 +92,7 @@ function NewReservation({ onClose, onCreated, onAuthError }: { onClose: () => vo
           </div>
           <label className={`adm-caught ${family ? 'is-on adm-caught--family' : ''}`}>
             <input type="checkbox" checked={family} onChange={(e) => setF({ ...f, formula: e.target.checked ? 'family' : 'standard' })} />
-            <span>Family vs Family · les 2 bateaux privatisés · {dh(SITE.familyPrice)}</span>
+            <span>Family vs Family · les 2 bateaux privatisés · {dh(price.family)}</span>
           </label>
           <p className={`adm-newres__info ${(family ? familyBlocked : seatsLeft < f.people) ? 'is-bad' : ''}`}>
             {familyBlocked && <b>Les deux bateaux doivent être entièrement libres. </b>}
@@ -114,6 +118,7 @@ function NewReservation({ onClose, onCreated, onAuthError }: { onClose: () => vo
 }
 
 export default function ReservationsTab({ onAuthError }: { onAuthError: (e: unknown) => void }) {
+  const price = usePrices();
   const [list, setList] = useState<Reservation[] | null>(null);
   const [when, setWhen] = useState<When>('upcoming');
   const [status, setStatus] = useState<'all' | Reservation['status']>('all');
@@ -199,7 +204,7 @@ export default function ReservationsTab({ onAuthError }: { onAuthError: (e: unkn
       <header className="adm-page__head">
         <div>
           <h1 className="display">Réservations</h1>
-          <p>{SITE.pricePerPerson} DH / personne · {SITE.boats} bateaux × {SITE.seatsPerBoat} places</p>
+          <p>{price.person} DH / personne · {SITE.boats} bateaux × {SITE.seatsPerBoat} places</p>
         </div>
         <div className="adm-head-actions">
           <button className="btn ghost sm" onClick={load}>↻ Actualiser</button>

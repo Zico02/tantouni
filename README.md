@@ -43,7 +43,8 @@ each species uses a generated illustration (silhouette and colours editable in t
 
 | What | File |
 | --- | --- |
-| Price, boats, port, social links, home-page videos, WhatsApp number | `src/lib/site.ts` (+ `PRICE_PER_PERSON`, `BOATS`, `SEATS_PER_BOAT` in `server/index.js`) |
+| Trip prices | Admin → Tarifs (starting values in `src/lib/site.ts` and `server/index.js`) |
+| Boats, port, social links, home-page videos, WhatsApp number | `src/lib/site.ts` (+ `BOATS`, `SEATS_PER_BOAT` in `server/index.js`) |
 | Every text in all 5 languages | `src/i18n/locales.ts` |
 | Starting species list (only used to create the database) | `server/seed.js` |
 | Data (bookings, blocked days, fish) | `server/data/db.json` (back up this file!) |

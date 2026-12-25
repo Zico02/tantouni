@@ -17,7 +17,8 @@ const ON_VERCEL = Boolean(process.env.VERCEL);
 const SECRET = process.env.ADMIN_SECRET
   || (ON_VERCEL ? crypto.createHash('sha256').update(`tantoni:${ADMIN_PASSWORD}`).digest('hex') : crypto.randomBytes(32).toString('hex'));
 
-export const PRICE_PER_PERSON = 1000; // MAD
+// Starting prices (MAD). Omar changes them in the admin ("Tarifs"); the saved ones win: see prices().
+export const PRICE_PER_PERSON = 1000;
 export const BOATS = 2;
 export const SEATS_PER_BOAT = 5;
 // "Family vs Family": both boats privatised for one day, flat price.
@@ -130,9 +131,15 @@ function requireAdmin(req, res, next) {
 
 const clean = (v, max = 500) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 
+const PRICE_MAX = 1_000_000;
+const validPrice = (n) => Number.isInteger(n) && n >= 1 && n <= PRICE_MAX;
+/** Current trip prices: { person, family }. */
+const prices = () => ({ person: PRICE_PER_PERSON, family: FAMILY_PRICE, ...db().prices });
+
 // ---------- public ----------
 app.get('/api/config', (_req, res) => {
-  res.json({ price: PRICE_PER_PERSON, familyPrice: FAMILY_PRICE, boats: BOATS, seatsPerBoat: SEATS_PER_BOAT, today: todayCasa() });
+  const { person, family } = prices();
+  res.json({ price: person, familyPrice: family, boats: BOATS, seatsPerBoat: SEATS_PER_BOAT, today: todayCasa() });
 });
 
 app.get('/api/availability', (req, res) => {
@@ -174,6 +181,11 @@ async function createReservation(body, { admin = false } = {}) {
   if (!Number.isInteger(people) || people < 1 || people > BOATS * SEATS_PER_BOAT) return { error: 'bad_people', code: 400 };
   if (!admin && isBlocked(date)) return { error: 'day_blocked', code: 409 };
 
+  const price = prices();
+  const total = family ? price.family : people * price.person;
+  // the page was opened before a price change: show the new price first, never book at another amount
+  if (body.expectedTotal !== undefined && Number(body.expectedTotal) !== total) return { error: 'price_changed', code: 409 };
+
   let allocation;
   if (family) {
     // both boats must be completely free that day
@@ -191,7 +203,7 @@ async function createReservation(body, { admin = false } = {}) {
     lang: clean(body.lang, 5) || 'fr',
     allocation,
     formula: family ? 'family' : 'standard',
-    total: family ? FAMILY_PRICE : people * PRICE_PER_PERSON,
+    total,
     status: admin && STATUSES.includes(body.status) ? body.status : 'pending',
     source: admin ? 'admin' : 'site',
     createdAt: new Date().toISOString(),
@@ -272,6 +284,15 @@ app.post('/api/admin/login', (req, res) => {
 });
 
 app.use('/api/admin', requireAdmin);
+
+// trip prices; bookings already made keep the total they were saved with
+app.put('/api/admin/prices', async (req, res) => {
+  const { person, family } = req.body ?? {};
+  if (!validPrice(person) || !validPrice(family)) return res.status(400).json({ error: 'bad_price' });
+  db().prices = { person, family };
+  await save();
+  res.json(prices());
+});
 
 app.get('/api/admin/reservations', (_req, res) => {
   res.json([...db().reservations].sort((a, b) => (a.date === b.date ? a.createdAt.localeCompare(b.createdAt) : a.date.localeCompare(b.date))));

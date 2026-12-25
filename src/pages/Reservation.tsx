@@ -9,6 +9,7 @@ import { api, ApiError } from '../lib/api';
 import { allocate } from '../lib/allocate';
 import { useReveal } from '../lib/motion';
 import { SITE } from '../lib/site';
+import { refreshPrices, usePrices } from '../lib/usePrices';
 import { currentLang } from '../i18n';
 import type { DayAvailability } from '../lib/types';
 import { Arrow, Bolt, Check } from '../components/icons';
@@ -19,6 +20,7 @@ const CAP = SITE.boats * SITE.seatsPerBoat;
 export default function Reservation() {
   const { t, i18n } = useTranslation();
   const lang = currentLang();
+  const price = usePrices();
   const locale = lang === 'ar' ? 'ar-MA' : lang;
   const ref = useRef<HTMLDivElement>(null);
   useReveal(ref, [i18n.resolvedLanguage]);
@@ -53,7 +55,7 @@ export default function Reservation() {
   useEffect(() => { if (!family && people > maxPeople) setPeople(maxPeople); }, [family, maxPeople, people]);
   const mine = useMemo(() => (day ? allocate(day.boatsLeft, Math.min(people, day.left)) ?? [] : []), [day, people]);
   const fullBoats = Array(SITE.boats).fill(SITE.seatsPerBoat);
-  const total = family ? SITE.familyPrice : people * SITE.pricePerPerson;
+  const total = family ? price.family : people * price.person;
   // a day already partly booked can't host Family vs Family: drop it when switching
   const chooseFamily = (on: boolean) => {
     setFormula(on ? 'family' : 'standard');
@@ -87,7 +89,7 @@ export default function Reservation() {
     setSending(true);
     setError('');
     try {
-      const r = await api.reserve({ ...form, date, people: family ? SITE.boats * SITE.seatsPerBoat : people, lang, formula });
+      const r = await api.reserve({ ...form, date, people: family ? SITE.boats * SITE.seatsPerBoat : people, lang, formula, expectedTotal: total });
       setDone(r);
       setDate(null);
       setForm({ name: '', phone: '', email: '', message: '' });
@@ -96,6 +98,7 @@ export default function Reservation() {
     } catch (err) {
       const code = err instanceof ApiError ? err.message : 'generic';
       setError(t(`book.errors.${code}`, { defaultValue: t('book.errors.generic') }));
+      if (code === 'price_changed') await refreshPrices();
       if (code === 'not_enough_seats' || code === 'day_blocked' || code === 'family_unavailable') load();
     } finally {
       setSending(false);
@@ -108,7 +111,7 @@ export default function Reservation() {
       <section className="container book__head">
         <span className="kicker" data-reveal>{t('book.kicker')}</span>
         <h1 className="display book__title" data-reveal>{t('book.title')}</h1>
-        <p className="lead" data-reveal>{t('book.sub')}</p>
+        <p className="lead" data-reveal>{t('book.sub', { price: price.person })}</p>
       </section>
 
       <AnimatePresence mode="wait">
@@ -122,7 +125,7 @@ export default function Reservation() {
                 <small>{t('book.success.ref')}</small>
                 <b className="display">{done.ref}</b>
               </div>
-              <p className="book__done-meta">{fmtDate(done.date)} · {done.formula === 'family' ? t('book.family.title') : `${done.people} × ${money(SITE.pricePerPerson)}`} = <b>{money(done.total)}</b></p>
+              <p className="book__done-meta">{fmtDate(done.date)} · {done.formula === 'family' ? t('book.family.title') : `${done.people} × ${money(done.total / done.people)}`} = <b>{money(done.total)}</b></p>
               <div className="book__done-cta">
                 <button className="btn" onClick={() => setDone(null)}>{t('book.success.again')}</button>
                 <Link className="btn ghost" to="/tableau-de-chasse">{t('nav.collection')}</Link>
@@ -160,7 +163,7 @@ export default function Reservation() {
                   <button type="button" className="stepper" onClick={() => setPeople((p) => Math.max(1, p - 1))} disabled={people <= 1} aria-label="-">−</button>
                   <motion.b key={people} className="display" initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>{people}</motion.b>
                   <button type="button" className="stepper" onClick={() => setPeople((p) => Math.min(maxPeople, p + 1))} disabled={people >= maxPeople} aria-label="+">+</button>
-                  <span className="book__people-price">× {money(SITE.pricePerPerson)} <small>{t('book.perPerson')}</small></span>
+                  <span className="book__people-price">× {money(price.person)} <small>{t('book.perPerson')}</small></span>
                 </div>
                 <h3 className="book__sub">{t('book.boatsPreview')}</h3>
                 <BoatSeats boatsLeft={day ? day.boatsLeft : Array(SITE.boats).fill(SITE.seatsPerBoat)} seatsPerBoat={SITE.seatsPerBoat} mine={day ? mine : [Math.min(people, SITE.seatsPerBoat), Math.max(0, people - SITE.seatsPerBoat)]} />
@@ -172,7 +175,7 @@ export default function Reservation() {
                 <p className="book__family-text">{t('book.family.text')}</p>
                 <div className="book__family-row">
                   <div>
-                    <b className="display book__family-price">{money(SITE.familyPrice)}</b>
+                    <b className="display book__family-price">{money(price.family)}</b>
                     <small>{t('book.family.price')} · {t('book.family.people')}</small>
                   </div>
                   <button type="button" className={`btn ${family ? 'blue' : ''}`} onClick={() => chooseFamily(!family)} aria-pressed={family}>
@@ -196,7 +199,7 @@ export default function Reservation() {
                   <dl>
                     <div><dt>{t('book.summary.date')}</dt><dd>{date ? fmtDate(date) : <em>{t('book.pickDate')}</em>}</dd></div>
                     <div><dt>{t('book.family.formula')}</dt><dd>{family ? t('book.family.title') : t('book.family.standard')}</dd></div>
-                    <div><dt>{t('book.summary.people')}</dt><dd>{family ? t('book.family.people') : `${people} × ${money(SITE.pricePerPerson)}`}</dd></div>
+                    <div><dt>{t('book.summary.people')}</dt><dd>{family ? t('book.family.people') : `${people} × ${money(price.person)}`}</dd></div>
                     {!family && date && day && <div><dt>{t('book.boatsPreview')}</dt><dd>{mine.map((n, i) => (n ? t('book.boat', { n: i + 1 }) + ` (${n})` : '')).filter(Boolean).join(' + ')}</dd></div>}
                   </dl>
                   <div className="book__total">

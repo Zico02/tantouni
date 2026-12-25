@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { SITE } from '../lib/site';
+import { usePrices } from '../lib/usePrices';
 import { Logo } from './Nav';
 import './Footer.css';
 
@@ -16,6 +17,7 @@ export const SocialIcon = ({ name }: { name: 'youtube' | 'instagram' | 'facebook
 
 export default function Footer() {
   const { t } = useTranslation();
+  const price = usePrices();
   return (
     <footer className="footer">
       <div className="footer__giant display outline-text" aria-hidden>TANTOUNI</div>
@@ -43,7 +45,7 @@ export default function Footer() {
       </div>
       <div className="container footer__bottom">
         <span>© {new Date().getFullYear()} Omar Pêche Vlog · {t('footer.rights')}</span>
-        <span>{SITE.pricePerPerson} {SITE.currency} / pers · {SITE.boats} × {SITE.seatsPerBoat}</span>
+        <span>{price.person} {SITE.currency} / pers · {SITE.boats} × {SITE.seatsPerBoat}</span>
       </div>
     </footer>
   );
