@@ -22,7 +22,7 @@ function initial() {
     achievements: seedAchievements(),
     products: seedProducts(),
     shopVersion: 4,
-    boardVersion: 13,
+    boardVersion: 14,
     orders: [],
   };
 }
@@ -223,6 +223,19 @@ function migrate(state) {
       if (nf) { nf.order = Math.max(0, ...state.fish.map((f) => f.order ?? 0)) + 1; state.fish.push(nf); }
     }
     state.boardVersion = 13;
+    dirty = true;
+  }
+  // board v14 (one time): the hairtail, right after the conger
+  if (state.boardVersion < 14) {
+    if (!state.fish.some((f) => f.slug === 'poisson-sabre')) {
+      const nf = seedFish().find((f) => f.slug === 'poisson-sabre');
+      const list = [...state.fish].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+      const i = list.findIndex((f) => f.slug === 'congre');
+      if (nf) list.splice(i >= 0 ? i + 1 : list.length, 0, nf);
+      list.forEach((f, k) => { f.order = k; });
+      state.fish = list;
+    }
+    state.boardVersion = 14;
     dirty = true;
   }
   // seas filter: give existing fish their seas, and add sharks that aren't on the board yet

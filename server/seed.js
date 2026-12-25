@@ -1941,6 +1941,22 @@ const SPECIES = [
     art: { shape: 'barracuda', back: '#5a5650', belly: '#e4e2dc', fin: '#6a645c', accent: '#2a2824' },
   }),
   F({
+    slug: 'poisson-sabre', rarity: 'prized', zone: 'maroc',
+    names: { fr: 'Poisson sabre', en: 'Hairtail', ar: 'السمطة', es: 'Pez sable', it: 'Pesce coltello' },
+    nickname: 'HAIRTAIL',
+    scientific: 'Trichiurus lepturus',
+    image: '/uploads/poisson-sabre.webp',
+    maxLength: 234, maxWeight: 5, depth: '0 – 589 m',
+    habitat: ['coastal', 'pelagic'], techniques: ['jigging', 'livebait', 'spinning'], season: [],
+    seas: ['atlantique', 'mediterranee', 'mer-rouge', 'mer-oman', 'golfe', 'indonesie'],
+    description: {
+      fr: "Une lame d'argent vivante : corps en ruban, queue fine comme un cheveu et crocs acérés. Il monte vers la surface pour chasser et attaque le jig à la descente. Attention aux doigts et au bas de ligne !",
+      en: 'A living silver blade: a ribbon-like body, a tail as thin as a hair and razor-sharp fangs. It rises towards the surface to hunt and hits the jig on the drop. Mind your fingers and your leader!',
+      ar: 'نصل فضي حي: جسم كالشريط وذيل رفيع كالشعرة وأنياب حادة. يصعد نحو السطح ليصطاد ويهاجم الجيغ أثناء نزوله. انتبه لأصابعك ولخيط الصنارة!',
+    },
+    art: { shape: 'barracuda', back: '#8fa3b5', belly: '#eef3f7', fin: '#a9b8c5', accent: '#5d7488' },
+  }),
+  F({
     slug: 'requin-chama', rarity: 'legend', zone: 'maroc',
     names: { fr: 'Requin « Chama »', en: 'Shark ("Chama")', ar: 'القرش «شامة»', es: 'Tiburón «Chama»', it: 'Squalo «Chama»' },
     nickname: 'CHAMA',
