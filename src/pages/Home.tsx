@@ -412,9 +412,9 @@ function Team() {
 }
 
 // "Venez les mains vides": everything is on board, six cards
-const GEAR = ['rods', 'reels', 'lures', 'spots', 'boats', 'tips'] as const;
+const GEAR = ['rods', 'reels', 'lures', 'spots', 'boats', 'livebait'] as const;
 const GEAR_IMG: Record<(typeof GEAR)[number], string> = {
-  rods: 'rods', reels: 'reels', lures: 'lures', spots: 'sonar', boats: 'boats', tips: 'tips',
+  rods: 'rods', reels: 'reels', lures: 'lures', spots: 'sonar', boats: 'boats', livebait: 'livebait',
 };
 
 function Gear() {
