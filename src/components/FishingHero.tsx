@@ -279,9 +279,9 @@ export default function FishingHero() {
       size();
       const v = view(), p = v.arm({ x: 748, y: 806 }), hero = cv.closest<HTMLElement>('.fg')!, box = hero.style;
       p.y = Math.min(p.y, H - 56); // room for two lines and the counter
-      // dark words when they fall on the white boat (its edge: same line as in the sea shader)
-      const deck = v.oy + (828 + 0.09 * ((p.x - v.ox) / v.sc)) * v.sc;
-      hero.classList.toggle('fg--deck', p.y + 24 > deck);
+      // dark words when they fall on the white boat (its edge, measured on the photo)
+      const deck = v.oy + (800 + 0.09 * ((p.x - v.ox) / v.sc)) * v.sc;
+      hero.classList.toggle('fg--deck', p.y + 8 > deck);
       hero.classList.toggle('fg--deck-low', p.y + 44 > deck); // only the counter
       box.setProperty('--hud-x', `${p.x}px`); box.setProperty('--hud-y', `${p.y}px`);
       box.setProperty('--hud-w', `${Math.max(170, 330 * v.sa)}px`);
