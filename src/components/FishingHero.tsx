@@ -26,6 +26,8 @@ const FISH = [
   { id: 'sabre', kg: [1, 4], power: 0.85, names: { fr: 'Poisson sabre', en: 'Hairtail', ar: 'السمطة', es: 'Pez sable', it: 'Pesce coltello' } },
 ] as const;
 type Fish = (typeof FISH)[number];
+// the ones that jump on the title screen, in turn (size: compared with the mahi-mahi)
+const LEAPERS = [{ id: 'mahi', size: 1 }, { id: 'thon-rouge', size: 1.2 }, { id: 'dentex', size: 0.85 }, { id: 'thon-jaune', size: 1.15 }] as const;
 
 // sea.webp: the empty sea (1672×941). It moves (WebGL waves) behind everything.
 const SEA = { w: 1672, h: 941, horizon: 315 };
@@ -221,7 +223,7 @@ export default function FishingHero({ playing, onStop, children, section }: Prop
     biteAt: 0, depth: 0, pump: 0, heave: 0, jigUntil: 0, nextJig: 0, zipped: false,
     fish: FISH[0] as Fish, bag: [] as Fish[], jump: 0,
     playing: false, up: 0, visible: true,                       // up: 0 = below the screen, 1 = in place
-    leap: null as null | { fish: Fish; x: number; y: number; t: number; dir: 1 | -1 }, nextLeap: 2.5,
+    leaps: 0, leap: null as null | { fish: (typeof LEAPERS)[number]; x: number; y: number; t: number; dir: 1 | -1 }, nextLeap: 2.5,
     drops: [] as Drop[], rings: [] as Ring[],
     imgs: {} as Record<string, HTMLImageElement>, jig: null as HTMLImageElement | null,
     pieces: {} as Record<keyof typeof PIECES, HTMLImageElement>, crank: CRANK.rest, crankV: 0, clicked: 0, strip: null as HTMLImageElement | null,
@@ -265,7 +267,7 @@ export default function FishingHero({ playing, onStop, children, section }: Prop
 
   useEffect(() => {
     const s = g.current;
-    for (const f of FISH) { const im = new Image(); im.src = `/img/hero-game/${f.id}.webp`; s.imgs[f.id] = im; }
+    for (const f of [...FISH, ...LEAPERS]) { if (s.imgs[f.id]) continue; const im = new Image(); im.src = `/img/hero-game/${f.id}.webp`; s.imgs[f.id] = im; }
     const jig = new Image(); jig.src = '/img/hero-game/jig.webp'; s.jig = jig;
     for (const k of Object.keys(PIECES) as (keyof typeof PIECES)[]) { const im = new Image(); im.src = `/img/hero-game/${k}.webp`; s.pieces[k] = im; }
     const strip = new Image(); strip.src = '/img/hero-game/blank.png'; s.strip = strip;
@@ -517,17 +519,17 @@ export default function FishingHero({ playing, onStop, children, section }: Prop
       // on the title screen, a fish leaps now and then, away from the words
       if (!s.playing && !s.leap && now > s.nextLeap && W > 900) {
         const dir = Math.random() < 0.5 ? 1 : -1;
-        s.leap = { fish: FISH[Math.floor(Math.random() * FISH.length)], x: W * (dir > 0 ? rand(0.06, 0.13) : rand(0.87, 0.94)), y: lerp(v.horizon, H, rand(0.22, 0.42)), t: 0, dir };
+        s.leap = { fish: LEAPERS[s.leaps++ % LEAPERS.length], x: W * (dir > 0 ? rand(0.06, 0.13) : rand(0.87, 0.94)), y: lerp(v.horizon, H, rand(0.22, 0.42)), t: 0, dir };
         splash(s.leap.x, s.leap.y, 14, 0.6);
       }
       if (s.leap) {
         const q = s.leap, before = q.t, im = s.imgs[q.fish.id]; q.t += dt / 1.25;
         if (q.t < 1 && im?.complete && im.width) {
-          const w = Math.min(190, W * 0.11), h = w * (im.height / im.width), x = q.x + q.dir * q.t * w * 0.75, y = q.y - Math.sin(Math.PI * q.t) * H * 0.17;
+          const w = Math.min(190, W * 0.11) * q.fish.size, h = w * (im.height / im.width), x = q.x + q.dir * q.t * w * 0.75, y = q.y - Math.sin(Math.PI * q.t) * H * 0.17;
           ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, q.y + 4); ctx.clip();                 // nothing shows under the water
           ctx.translate(x, y); ctx.scale(-q.dir, 1); ctx.rotate(lerp(0.75, -0.75, q.t)); ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.restore();
         }
-        if (before < 0.93 && q.t >= 0.93) splash(q.x + q.dir * 0.7 * Math.min(190, W * 0.11), q.y, 18, 0.7);
+        if (before < 0.93 && q.t >= 0.93) splash(q.x + q.dir * 0.7 * Math.min(190, W * 0.11) * q.fish.size, q.y, 18, 0.7);
         if (q.t >= 1) { s.leap = null; s.nextLeap = now + rand(4, 8); }
       }
       // shadow of the fish coming to the jig
