@@ -27,7 +27,7 @@ const FISH = [
 ] as const;
 type Fish = (typeof FISH)[number];
 // the ones that jump on the title screen, in turn (size: compared with the mahi-mahi)
-const LEAPERS = [{ id: 'mahi', size: 1 }, { id: 'thon-rouge', size: 1.2 }, { id: 'dentex', size: 0.85 }, { id: 'thon-jaune', size: 1.15 }] as const;
+const LEAPERS = [{ id: 'mahi', size: 1 }, { id: 'thon-rouge', size: 1.2 }, { id: 'dentex', size: 0.85 }, { id: 'seriole', size: 1.1 }, { id: 'thon-jaune', size: 1.15 }] as const;
 
 // sea.webp: the empty sea (1672×941). It moves (WebGL waves) behind everything.
 const SEA = { w: 1672, h: 941, horizon: 315 };
