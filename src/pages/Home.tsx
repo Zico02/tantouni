@@ -8,6 +8,7 @@ import { Arrow, Check } from '../components/icons';
 import { SocialIcon } from '../components/Footer';
 import { gsap, useGSAP, useReveal } from '../lib/motion';
 import JigJourney from '../components/JigJourney';
+import FishingHero from '../components/FishingHero';
 import { fishVisual } from '../lib/fishArt';
 import { fishName, useFish } from '../lib/useFish';
 import { SITE } from '../lib/site';
@@ -17,7 +18,8 @@ import './Home.css';
 
 const OceanScene = lazy(() => import('../components/OceanScene'));
 
-function Hero() {
+// kept for now: the jigging game (FishingHero) is being tried in its place
+export function Hero() {
   const { t } = useTranslation();
   const price = usePrices();
   const ref = useRef<HTMLElement>(null);
@@ -80,7 +82,7 @@ function Hero() {
  * next section, right above the page centre, where the jig's line hangs from it.
  * Length and angle follow the screen size. The reel under the seat keeps reeling.
  */
-function RodMount() {
+export function RodMount() {
   const ref = useRef<HTMLDivElement>(null);
   const [rod, setRod] = useState<{ L: number; deg: number } | null>(null);
   useLayoutEffect(() => {
@@ -631,8 +633,8 @@ export default function Home() {
   useReveal(ref, [i18n.resolvedLanguage]);
   return (
     <div ref={ref} className="home">
-      <Hero />
-      <RodMount />
+      {/* trial: the jigging game replaces the hero (the old <Hero /> and <RodMount /> stay in this file) */}
+      <FishingHero />
       {/* one jig follows you down through these three sections and stops on the glasses */}
       <JigJourney>
         <Captain />
