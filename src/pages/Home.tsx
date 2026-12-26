@@ -7,6 +7,7 @@ import CaughtStamp from '../components/CaughtStamp';
 import { Arrow, Check } from '../components/icons';
 import { SocialIcon } from '../components/Footer';
 import { gsap, useGSAP, useReveal } from '../lib/motion';
+import { useCarousel } from '../lib/useCarousel';
 import JigJourney from '../components/JigJourney';
 import FishingHero from '../components/FishingHero';
 import { fishVisual } from '../lib/fishArt';
@@ -414,9 +415,9 @@ function Team() {
 }
 
 // "Venez les mains vides": everything is on board, six cards
-const GEAR = ['rods', 'reels', 'lures', 'spots', 'boats', 'tips'] as const;
+const GEAR = ['rods', 'reels', 'lures', 'spots', 'boats', 'livebait'] as const;
 const GEAR_IMG: Record<(typeof GEAR)[number], string> = {
-  rods: 'rods', reels: 'reels', lures: 'lures', spots: 'sonar', boats: 'boats', tips: 'tips',
+  rods: 'rods', reels: 'reels', lures: 'lures', spots: 'sonar', boats: 'boats', livebait: 'livebait',
 };
 
 function Gear() {
@@ -448,6 +449,8 @@ function Gear() {
 function Experience() {
   const { t } = useTranslation();
   const ref = useRef<HTMLElement>(null);
+  const cards = useRef<HTMLDivElement>(null);
+  useCarousel(cards);
   // the tuna swims towards us from the deep, then stops in its place (once, when the section shows up)
   useGSAP(
     () => {
@@ -477,7 +480,7 @@ function Experience() {
           {t('experience.title2')} <em>{t('experience.hl')}</em>
         </h2>
         <span className="experience__rule" data-reveal />
-        <div className="experience__grid">
+        <div className="experience__grid" ref={cards}>
           {(['jigging', 'livebait', 'trolling', 'popping'] as const).map((k, i) => (
             <div key={k} data-reveal data-reveal-delay={i * 0.12}>
               <article className={`tech tech--${k}`}>
