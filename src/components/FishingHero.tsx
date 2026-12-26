@@ -259,8 +259,6 @@ export default function FishingHero() {
       W = r.width; H = r.height;
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     };
-    size();
-    const ro = new ResizeObserver(size); ro.observe(cv);
 
     // where everything sits on screen
     const view = () => {
@@ -276,6 +274,20 @@ export default function FishingHero() {
       return { sc, ox, oy, sa, ax, ay, arm, horizon, armsTop: Math.min(ay + ARMS.handsTop * sa, H - 30), k: clamp(sa / 0.62, 0.55, 1.3) };
     };
     type V = ReturnType<typeof view>;
+    // the message sits in the gap under the reel, between the rod and the right hand
+    const fit = () => {
+      size();
+      const v = view(), p = v.arm({ x: 748, y: 806 }), hero = cv.closest<HTMLElement>('.fg')!, box = hero.style;
+      p.y = Math.min(p.y, H - 56); // room for two lines and the counter
+      // dark words when they fall on the white boat (its edge: same line as in the sea shader)
+      const deck = v.oy + (828 + 0.09 * ((p.x - v.ox) / v.sc)) * v.sc;
+      hero.classList.toggle('fg--deck', p.y + 24 > deck);
+      hero.classList.toggle('fg--deck-low', p.y + 44 > deck); // only the counter
+      box.setProperty('--hud-x', `${p.x}px`); box.setProperty('--hud-y', `${p.y}px`);
+      box.setProperty('--hud-w', `${Math.max(170, 330 * v.sa)}px`);
+    };
+    fit();
+    const ro = new ResizeObserver(fit); ro.observe(cv);
     const far = (v: V, y: number) => clamp((y - v.horizon) / (v.armsTop - v.horizon), 0.25, 1.1);
 
     const splash = (x: number, y: number, n: number, power: number) => {
@@ -604,7 +616,7 @@ export default function FishingHero() {
   const release = () => { g.current.holding = false; };
   return (
     <section
-      className={`hero fg is-${phase}`}
+      className="hero fg"
       onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); act({ x: e.clientX - r.left, y: e.clientY - r.top }); }}
       onPointerDown={() => { g.current.holding = true; }}
       onPointerUp={release} onPointerLeave={release} onPointerCancel={release}

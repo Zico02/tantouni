@@ -16,21 +16,26 @@
   color: #ffd166; text-shadow: 0 1px 0 rgba(120, 70, 0, 0.55), 0 2px 14px rgba(0, 30, 80, 0.7), 0 0 2px rgba(0, 20, 60, 0.6);
 }
 .fg__hud {
-  position: absolute; z-index: 3; left: 50%; translate: -50% 0;
-  top: calc(clamp(86px, 11vh, 120px) + min(480px, 32vw) * 0.265 + 66px); /* on the open water, just under the slogan */
-  display: grid; justify-items: center; gap: 8px; pointer-events: none; width: max-content; max-width: 92vw;
+  position: absolute; z-index: 3; left: var(--hud-x, 50%); top: var(--hud-y, 86%); translate: -50% 0; /* just under the reel, set by the game */
+  display: grid; justify-items: center; gap: 3px; pointer-events: none; width: max-content; max-width: var(--hud-w, 220px);
 }
 /* plain words over the picture: no box, just a soft shadow so they stay readable on the water and the sleeves */
 .fg__msg {
-  font-weight: 600; font-size: clamp(16px, 1.25vw, 20px); letter-spacing: 0.01em; text-align: center; text-wrap: balance; color: #fff;
+  font-weight: 600; font-size: 13px; line-height: 1.3; letter-spacing: 0.01em; text-align: center; text-wrap: balance; color: #fff;
   font-variant-numeric: tabular-nums;
   text-shadow: 0 0 2px rgba(0, 14, 40, 0.75), 0 1px 5px rgba(0, 14, 40, 0.75), 0 2px 20px rgba(0, 14, 40, 0.7);
   transition: color 0.3s;
 }
 .fg__msg.is-idle { animation: fg-breathe 3.2s ease-in-out infinite; }
-.fg__msg.is-bite { color: #ffd36b; font-weight: 800; font-size: clamp(19px, 1.6vw, 26px); }
+.fg__msg.is-bite { color: #ffd36b; font-weight: 800; font-size: 14.5px; }
 .fg__msg.is-landed { color: #ffd36b; font-weight: 700; }
-.fg__count { font-size: 13px; font-weight: 500; color: rgba(255, 255, 255, 0.85); text-shadow: 0 0 2px rgba(0, 14, 40, 0.7), 0 1px 8px rgba(0, 14, 40, 0.8); }
+.fg__count { font-size: 11px; font-weight: 500; color: rgba(255, 255, 255, 0.85); text-shadow: 0 0 2px rgba(0, 14, 40, 0.7), 0 1px 8px rgba(0, 14, 40, 0.8); }
+/* over the white boat: dark words with a light halo */
+.fg--deck .fg__msg, .fg--deck-low .fg__count {
+  color: #04173a;
+  text-shadow: 0 0 3px rgba(255, 255, 255, 0.95), 0 0 8px rgba(255, 255, 255, 0.85), 0 0 14px rgba(255, 255, 255, 0.6);
+}
+.fg--deck .fg__msg.is-bite { color: #b3261e; }
 /* the catch card */
 .fg__card {
   position: absolute; z-index: 4; left: 50%; top: 56%; translate: -50% -50%;
@@ -51,9 +56,8 @@
 /* the whole scene shakes a little when a fish hits */
 @media (max-width: 700px) {
   .fg__sky { top: 84px; left: 50%; translate: -50% 0; width: 70vw; justify-items: center; }
-  .fg__msg { font-size: 15.5px; }
-  /* on a phone the message sits under the slogan, so the reel and the hands stay visible */
-  .fg__hud { top: 205px; }
+  .fg__msg { font-size: 12px; }
+  .fg__msg.is-bite { font-size: 13px; }
 }
 
 /* sound on/off, top right of the scene */
