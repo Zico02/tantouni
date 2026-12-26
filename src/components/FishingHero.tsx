@@ -637,7 +637,7 @@ export default function FishingHero() {
 
       <div className="fg__hud" aria-live="polite">
         <span className={`fg__msg is-${phase}`}>{msg}</span>
-        {count > 0 && <span className="fg__count">🎣 {t('game.count', { n: count })}</span>}
+        {count > 0 && <span className="fg__count">{t('game.count', { n: count })}</span>}
       </div>
 
       {caught && phase === 'landed' && (
