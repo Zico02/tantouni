@@ -31,11 +31,11 @@
 .fg__msg.is-landed { color: #ffd36b; font-weight: 700; }
 .fg__count { font-size: 11px; font-weight: 500; color: rgba(255, 255, 255, 0.85); text-shadow: 0 0 2px rgba(0, 14, 40, 0.7), 0 1px 8px rgba(0, 14, 40, 0.8); }
 /* over the white boat: dark words with a light halo */
-.fg--deck .fg__msg, .fg--deck-low .fg__count {
+.fg[data-deck] .fg__msg, .fg[data-deck-low] .fg__count {
   color: #04173a;
   text-shadow: 0 0 3px rgba(255, 255, 255, 0.95), 0 0 8px rgba(255, 255, 255, 0.85), 0 0 14px rgba(255, 255, 255, 0.6);
 }
-.fg--deck .fg__msg.is-bite { color: #b3261e; }
+.fg[data-deck] .fg__msg.is-bite { color: #b3261e; }
 /* the catch card */
 .fg__card {
   position: absolute; z-index: 4; left: 50%; top: 56%; translate: -50% -50%;
@@ -70,3 +70,49 @@
 .fg__sound:hover { background: rgba(4, 18, 46, 0.7); }
 .fg__sound[aria-pressed='false'] { opacity: 0.75; }
 @media (max-width: 700px) { .fg__sound { top: auto; bottom: 16px; right: 14px; width: 40px; height: 40px; } }
+
+/* ---------- title screen over the sea: dusk, then day breaks when the game starts ---------- */
+.fg.is-title { cursor: default; user-select: auto; }
+.fg__sky { visibility: hidden; }
+.fg__dusk {
+  position: absolute; inset: 0; z-index: 3; pointer-events: none; transition: opacity 1.6s ease;
+  background:
+    radial-gradient(60% 34% at 50% var(--horizon, 32%), rgba(255, 176, 74, 0.5), rgba(255, 140, 60, 0.16) 55%, transparent 100%),
+    linear-gradient(180deg, rgba(3, 14, 44, 0.86) 0%, rgba(20, 38, 84, 0.62) calc(var(--horizon, 32%) * 0.8), rgba(6, 28, 70, 0.6) var(--horizon, 32%), rgba(2, 16, 46, 0.72) 74%, var(--abyss) 100%);
+}
+.fg.is-playing .fg__dusk { opacity: 0; }
+.fg .hero__inner { position: relative; z-index: 4; pointer-events: none; }
+.fg .hero__sonar { z-index: 3; }
+.fg.is-title .hero__ctas { pointer-events: auto; }
+.fg .hero__line { transform-origin: 0 0; transition: transform 1.25s cubic-bezier(0.6, 0, 0.15, 1); }
+/* only once the game has been opened: these must not slow down the opening animation */
+.fg[data-played] :is(.hero__kicker, .hero__wave, .hero__sub, .hero__ctas, .hero__facts, .hero__sonar) { transition: opacity 0.6s 0.45s; }
+.fg.is-playing :is(.hero__kicker, .hero__wave, .hero__sub, .hero__ctas, .hero__facts, .hero__sonar) { opacity: 0 !important; transition: opacity 0.35s; }
+.fg__hud { transition: opacity 0.5s 1.2s; }
+.fg.is-title .fg__hud { opacity: 0; transition: none; }
+.hero__play img { height: 30px; width: auto; margin-block: -6px; transform-origin: 50% 0; animation: jig-swing 2.4s ease-in-out infinite; }
+@keyframes jig-swing { 0%, 100% { rotate: -14deg; } 50% { rotate: 14deg; } }
+/* the drawn rod is lifted out of the picture while the real one is in hand */
+.rod-mount .rod { transition: opacity 0.6s, translate 0.9s cubic-bezier(0.5, 0, 0.2, 1); }
+.rod-mount.is-away .rod { opacity: 0; translate: 90px 70px; }
+.fg__back { top: calc(clamp(84px, 11vh, 110px) + 54px); }
+.fg__card-book { margin-top: 8px; }
+@media (max-width: 700px) { .fg__back { top: auto; bottom: 64px; } }
+@media (prefers-reduced-motion: reduce) {
+  .fg__dusk, .fg .hero__line, .rod-mount .rod { transition: none; }
+  .hero__play img { animation: none; }
+}
+/* on the bright sky the slogan is plain gold with a shadow, like in the game */
+.fg.is-playing .hero__line--glow > span {
+  animation: none; background: none; color: #ffd166; -webkit-text-fill-color: #ffd166;
+  text-shadow: 0 2px 0 rgba(120, 70, 0, 0.55), 0 4px 34px rgba(0, 30, 80, 0.7), 0 0 5px rgba(0, 20, 60, 0.6);
+}
+.hero__play img { height: 44px; margin-block: -14px; filter: brightness(1.5) drop-shadow(0 0 5px rgba(140, 210, 255, 0.55)); }
+/* the game always fits the screen, even when the title screen is a bit taller */
+.fg.is-playing { height: min(100svh, 940px); }
+.fg .hero__inner { padding-top: 108px; padding-bottom: 84px; }
+@media (max-width: 700px) {
+  .fg .hero__inner { padding-top: 92px; padding-bottom: 40px; }
+  .fg .hero__sub { margin-top: 18px; }
+  .fg .hero__ctas { margin-top: 24px; gap: 10px; }
+}

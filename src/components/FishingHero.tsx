@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import './FishingHero.css';
 
@@ -182,7 +183,16 @@ void main() {
 interface Drop { x: number; y: number; vx: number; vy: number; life: number; r: number }
 interface Ring { x: number; y: number; r: number; life: number; max: number }
 
-export default function FishingHero() {
+interface Props {
+  /** false: the title screen, the angler waits below; true: he comes up and the game starts */
+  playing: boolean;
+  onStop: () => void;
+  /** the title screen, drawn over the sea */
+  children?: ReactNode;
+  section?: RefObject<HTMLElement | null>;
+}
+
+export default function FishingHero({ playing, onStop, children, section }: Props) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'fr') as keyof Fish['names'];
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -210,6 +220,8 @@ export default function FishingHero() {
     nextShake: 0, shakeUntil: 0, nextRun: 0, runUntil: 0, nextBuzz: 0,
     biteAt: 0, depth: 0, pump: 0, heave: 0, jigUntil: 0, nextJig: 0, zipped: false,
     fish: FISH[0] as Fish, bag: [] as Fish[], jump: 0,
+    playing: false, up: 0, visible: true,                       // up: 0 = below the screen, 1 = in place
+    leap: null as null | { fish: Fish; x: number; y: number; t: number; dir: 1 | -1 }, nextLeap: 2.5,
     drops: [] as Drop[], rings: [] as Ring[],
     imgs: {} as Record<string, HTMLImageElement>, jig: null as HTMLImageElement | null,
     pieces: {} as Record<keyof typeof PIECES, HTMLImageElement>, crank: CRANK.rest, crankV: 0, clicked: 0, strip: null as HTMLImageElement | null,
@@ -218,6 +230,12 @@ export default function FishingHero() {
   const go = useCallback((p: Phase) => {
     const s = g.current; s.phase = p; s.t0 = s.now; if (p === 'idle') s.pickEntry = true; setPhase(p);
   }, []);
+  // leaving the game puts everything back for the next time
+  useEffect(() => {
+    const s = g.current; s.playing = playing; s.holding = false;
+    if (playing) { sfx.current.wake(); return; }
+    sfx.current.dragOn(false); s.crankV = 0; s.runUntil = 0; s.shakeUntil = 0; s.nextLeap = s.now + 3; setCaught(null); go('idle');
+  }, [playing, go]);
   // the whole view jolts (hit, head shake)
   const jolt = useCallback((power = 1) => {
     stage.current?.animate(
@@ -229,6 +247,7 @@ export default function FishingHero() {
   // one tap does the next thing
   const act = useCallback((at?: P) => {
     const s = g.current;
+    if (!s.playing || s.up < 0.9) return;
     switch (s.phase) {
       case 'idle':
         sfx.current.wake(); sfx.current.whoosh(); s.zipped = false;
@@ -261,17 +280,17 @@ export default function FishingHero() {
     };
 
     // where everything sits on screen
-    const view = () => {
+    const view = (up = 1) => {
       const phone = W < 700;
       // the sea photo covers the screen (same as object-fit: cover in the CSS)
       const sc = Math.max(W / SEA.w, H / SEA.h);
       const ox = (W - SEA.w * sc) / 2, oy = (H - SEA.h * sc) / 2;
       // the arms: smaller than the sea, standing on the bottom edge
       const sa = phone ? W / 1050 : Math.min((H * 0.74) / ARMS.h, (W * 0.36) / ARMS.h);
-      const ax = W * (phone ? 0.5 : 0.56) - ARMS.center * sa, ay = H - ARMS.h * sa;
+      const ax = W * (phone ? 0.5 : 0.56) - ARMS.center * sa, base = H - ARMS.h * sa, ay = base + (1 - up) * 1120 * sa;
       const arm = (p: P) => ({ x: ax + p.x * sa, y: ay + p.y * sa });
       const horizon = oy + SEA.horizon * sc;
-      return { sc, ox, oy, sa, ax, ay, arm, horizon, armsTop: Math.min(ay + ARMS.handsTop * sa, H - 30), k: clamp(sa / 0.62, 0.55, 1.3) };
+      return { sc, ox, oy, sa, ax, ay, arm, horizon, armsTop: Math.min(base + ARMS.handsTop * sa, H - 30), k: clamp(sa / 0.62, 0.55, 1.3) };
     };
     type V = ReturnType<typeof view>;
     // the message sits in the gap under the reel, between the rod and the right hand
@@ -281,10 +300,10 @@ export default function FishingHero() {
       p.y = Math.min(p.y, H - 56); // room for two lines and the counter
       // dark words when they fall on the white boat (its edge, measured on the photo)
       const deck = v.oy + (800 + 0.09 * ((p.x - v.ox) / v.sc)) * v.sc;
-      hero.classList.toggle('fg--deck', p.y + 8 > deck);
-      hero.classList.toggle('fg--deck-low', p.y + 44 > deck); // only the counter
+      hero.toggleAttribute('data-deck', p.y + 8 > deck);
+      hero.toggleAttribute('data-deck-low', p.y + 44 > deck); // only the counter
       box.setProperty('--hud-x', `${p.x}px`); box.setProperty('--hud-y', `${p.y}px`);
-      box.setProperty('--hud-w', `${Math.max(170, 330 * v.sa)}px`);
+      box.setProperty('--horizon', `${v.horizon}px`); box.setProperty('--hud-w', `${Math.max(170, 330 * v.sa)}px`);
     };
     fit();
     const ro = new ResizeObserver(fit); ro.observe(cv);
@@ -391,8 +410,11 @@ export default function FishingHero() {
     // ---------- main loop ----------
     const frame = (nowMs: number) => {
       const dt = Math.min(1, (nowMs - last) / 1000); last = nowMs; // real time, even on a slow device
+      if (!s.visible) { raf = requestAnimationFrame(frame); return; }
       s.now += dt;
-      const now = s.now, el = now - s.t0, v = view(), k = v.k;
+      s.up = clamp(s.up + (s.playing ? dt / 1.5 : -dt / 0.8), 0, 1);
+      const rise = 1 - (1 - s.up) ** 3;                            // the angler comes up, slowing down
+      const now = s.now, el = now - s.t0, v = view(rise), k = v.k;
       // the arms tremble a little while fighting the fish
       const fightShake = s.phase === 'fight' ? (now < s.shakeUntil ? 2.6 : 0.8) : 0;
       // and pump the rod: lift, then lower it while winding (never above the photo's bottom edge)
@@ -492,6 +514,22 @@ export default function FishingHero() {
         ctx.strokeStyle = `rgba(235,248,255,${q.life * 0.55})`; ctx.lineWidth = 1.6;
         ctx.beginPath(); ctx.ellipse(q.x, q.y, q.r * f, q.r * f * 0.26, 0, 0, Math.PI * 2); ctx.stroke();
       }
+      // on the title screen, a fish leaps now and then, away from the words
+      if (!s.playing && !s.leap && now > s.nextLeap && W > 900) {
+        const dir = Math.random() < 0.5 ? 1 : -1;
+        s.leap = { fish: FISH[Math.floor(Math.random() * FISH.length)], x: W * (dir > 0 ? rand(0.06, 0.13) : rand(0.87, 0.94)), y: lerp(v.horizon, H, rand(0.22, 0.42)), t: 0, dir };
+        splash(s.leap.x, s.leap.y, 14, 0.6);
+      }
+      if (s.leap) {
+        const q = s.leap, before = q.t, im = s.imgs[q.fish.id]; q.t += dt / 1.25;
+        if (q.t < 1 && im?.complete && im.width) {
+          const w = Math.min(190, W * 0.11), h = w * (im.height / im.width), x = q.x + q.dir * q.t * w * 0.75, y = q.y - Math.sin(Math.PI * q.t) * H * 0.17;
+          ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, q.y + 4); ctx.clip();                 // nothing shows under the water
+          ctx.translate(x, y); ctx.scale(-q.dir, 1); ctx.rotate(lerp(0.75, -0.75, q.t)); ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.restore();
+        }
+        if (before < 0.93 && q.t >= 0.93) splash(q.x + q.dir * 0.7 * Math.min(190, W * 0.11), q.y, 18, 0.7);
+        if (q.t >= 1) { s.leap = null; s.nextLeap = now + rand(4, 8); }
+      }
       // shadow of the fish coming to the jig
       if (s.phase === 'sink' && s.biteAt - now < 1.8) {
         const u = clamp(1 - (s.biteAt - now) / 1.8, 0, 1), f = far(v, s.entry.y);
@@ -586,7 +624,7 @@ export default function FishingHero() {
         const r = sea.getBoundingClientRect(), d = Math.min(1.5, window.devicePixelRatio || 1);
         const w = Math.round(r.width * d), h = Math.round(r.height * d);
         if (sea.width !== w || sea.height !== h) { sea.width = w; sea.height = h; }
-        if (ready) {
+        if (ready && s.visible) {
           const sc = Math.max(w / SEA.w, h / SEA.h);
           gl.viewport(0, 0, w, h);
           gl.uniform2f(uRes, w, h); gl.uniform1f(uTime, (performance.now() - t0) / 1000);
@@ -597,7 +635,10 @@ export default function FishingHero() {
       };
       seaRaf = requestAnimationFrame(drawSea);
     }
-    return () => { cancelAnimationFrame(raf); cancelAnimationFrame(seaRaf); ro.disconnect(); };
+    // nothing is drawn while the first screen is out of sight
+    const seen = new IntersectionObserver(([e]) => { s.visible = e.isIntersecting; });
+    seen.observe(cv);
+    return () => { cancelAnimationFrame(raf); cancelAnimationFrame(seaRaf); ro.disconnect(); seen.disconnect(); };
   }, [go, jolt]);
 
   const touch = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
@@ -616,24 +657,31 @@ export default function FishingHero() {
   const release = () => { g.current.holding = false; };
   return (
     <section
-      className="hero fg"
+      ref={section}
+      className={`hero fg ${playing ? 'is-playing' : 'is-title'}`}
       onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); act({ x: e.clientX - r.left, y: e.clientY - r.top }); }}
       onPointerDown={() => { g.current.holding = true; }}
       onPointerUp={release} onPointerLeave={release} onPointerCancel={release}
-      onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); act(); } }}
-      tabIndex={0}
-      aria-label={t('game.aria')}
+      onKeyDown={(e) => { if (!playing) return; if (e.key === 'Escape') onStop(); if (e.target === e.currentTarget && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); act(); } }}
+      tabIndex={playing ? 0 : -1}
+      aria-label={playing ? t('game.aria') : undefined}
     >
       <div className="fg__stage" ref={stage}>
         <img className="fg__bg" src="/img/hero-game/sea.webp" alt="" />
         <canvas ref={seaCanvas} className="fg__sea" aria-hidden />
-        <div className="fg__sky">
-          <img src="/img/omar-peche-vlog.webp" alt="Omar Pêche Vlog" width="718" height="190" />
+        {/* invisible: marks the place in the sky where the big title flies to */}
+        <div className="fg__sky" aria-hidden>
+          <img src="/img/omar-peche-vlog.webp" alt="" width="718" height="190" />
           <p className="fg__tag">{t('game.tag')}</p>
         </div>
         <canvas ref={canvas} className="fg__canvas" aria-hidden />
+        <div className="fg__dusk" aria-hidden />
       </div>
+      {children}
 
+      {playing && <><button type="button" className="fg__sound fg__back" aria-label={t('game.back')} title={t('game.back')} onClick={(e) => { e.stopPropagation(); onStop(); }} onPointerDown={(e) => e.stopPropagation()}>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+      </button>
       <button
         type="button" className="fg__sound" aria-pressed={sound}
         aria-label={t(sound ? 'game.soundOff' : 'game.soundOn')} title={t(sound ? 'game.soundOff' : 'game.soundOn')}
@@ -645,7 +693,7 @@ export default function FishingHero() {
         ) : (
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" /><path d="m16 9 6 6M22 9l-6 6" /></svg>
         )}
-      </button>
+      </button></>}
 
       <div className="fg__hud" aria-live="polite">
         <span className={`fg__msg is-${phase}`}>{msg}</span>
@@ -658,6 +706,7 @@ export default function FishingHero() {
           <img src={`/img/hero-game/${caught.fish.id}.webp`} alt="" />
           <strong className="display">{caught.fish.names[lang] ?? caught.fish.names.fr}</strong>
           <span className="fg__card-kg">{caught.kg.toLocaleString(i18n.resolvedLanguage)} kg</span>
+          <Link to="/reservation" className="btn fg__card-book" onClick={(e) => e.stopPropagation()}>{t('game.real')}</Link>
           <span className="fg__card-again">{t(touch ? 'game.againTouch' : 'game.again')}</span>
         </div>
       )}
