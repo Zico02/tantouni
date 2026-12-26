@@ -4,8 +4,8 @@ import './FishingHero.css';
 
 /*
  * First screen as a little jigging game, seen through the angler's eyes.
- * The background is a real photo (arms, gloves, reel, the boat, a calm sea). Only the red
- * blank above the grip is drawn, so it can bend, whip on the cast and knock on head shakes.
+ * The sea and the angler are real photos. The angler is cut into pieces, so the right hand really
+ * turns the handle and the bail spins; the red blank bends, whips on the cast and knocks.
  *   tap the water → the jig flies there → it sinks (tap to jig it) → a fish hits (phone buzzes)
  *   tap → strike, then reel (hold to reel faster) through head shakes and runs → the fish jumps
  *   out and its card shows up → tap → cast again, a different fish every time.
@@ -28,18 +28,32 @@ type Fish = (typeof FISH)[number];
 
 // sea.webp: the empty sea (1672×941). It moves (WebGL waves) behind everything.
 const SEA = { w: 1672, h: 941, horizon: 315 };
-// arms.webp: the angler's arms, gloves, reel and grip cut out of the photo (2202×941), sleeves
-// extended so they leave the picture through its bottom edge only
+// The angler, cut out of one photo (1672×941) into pieces that move. All positions are photo pixels.
 const ARMS = {
-  w: 2202, h: 941,
-  center: 1171,                          // the middle of the original photo
-  joint: { x: 1121, y: 338 },            // where the red blank leaves the grip
+  h: 941,
+  center: 836,                           // the middle of the photo
+  joint: { x: 769, y: 344 },             // where the red blank leaves the grip
   dir: { x: 0.603, y: -0.798 },          // the blank's direction there
-  len: 560,                              // blank length at rest (arms px)
-  blankW: 24,                            // blank thickness at the joint (arms px)
-  reel: { x: 1197, y: 552 },             // front of the spool, where the line comes off
+  len: 560,                              // blank length at rest
+  blankW: 24,                            // blank thickness at the joint
   handsTop: 400,                         // casts land above this
 };
+const PIECES = {
+  body: { x: -640, y: 330 },             // left arm, rod grip, reel body and spool
+  frame: { x: 700, y: 500 },             // bail wire and its two arms: they spin around the spool
+  crank: { x: 790, y: 680 },             // the reel's handle arm
+  hand: { x: 868, y: 615 },              // right arm, holding the knob
+};
+// the handle turns around its shaft: seen from here the knob draws a tilted ellipse
+const CRANK = {
+  hub: { x: 812, y: 701 }, end: { x: 883, y: 748 },   // the handle arm in the photo
+  shaft: { x: 0.98, y: 0.2 }, turn: { x: -0.2, y: 0.98 },
+  out: 47, along: 34, across: 75, rest: 1.17,         // rest: its angle in the photo
+  elbow: { x: 2050, y: 1240 },                        // far below the screen: the forearm swings from there
+};
+const SPOOL = { c: { x: 797, y: 602 }, across: { x: 0.95, y: 0.31 }, axis: { x: 0.31, y: -0.95 }, tilt: 0.34, gear: 5.2 };
+const ROLLER = { u: 74, w: 20 };         // where the line enters the reel, on the bail
+
 // blank.png: the real rod's red blank and guides, straightened (941×80, axis on row 28)
 const STRIP = { w: 941, h: 80, axis: 28, blankW: 21.5 };
 
@@ -194,11 +208,11 @@ export default function FishingHero() {
     entry: { x: 0, y: 0 }, entryGoal: { x: 0, y: 0 }, castTo: null as P | null, pickEntry: true,
     progress: 0, holding: false,
     nextShake: 0, shakeUntil: 0, nextRun: 0, runUntil: 0, nextBuzz: 0,
-    biteAt: 0, depth: 0, jigUntil: 0, nextJig: 0, clickAcc: 0, zipped: false,
+    biteAt: 0, depth: 0, pump: 0, heave: 0, jigUntil: 0, nextJig: 0, zipped: false,
     fish: FISH[0] as Fish, bag: [] as Fish[], jump: 0,
     drops: [] as Drop[], rings: [] as Ring[],
     imgs: {} as Record<string, HTMLImageElement>, jig: null as HTMLImageElement | null,
-    arms: null as HTMLImageElement | null, strip: null as HTMLImageElement | null,
+    pieces: {} as Record<keyof typeof PIECES, HTMLImageElement>, crank: CRANK.rest, crankV: 0, clicked: 0, strip: null as HTMLImageElement | null,
   });
 
   const go = useCallback((p: Phase) => {
@@ -224,7 +238,7 @@ export default function FishingHero() {
       case 'bite':                                                // strike!
         s.bend.vy -= 900; buzz([30, 20, 60]); sfx.current.whoosh(); s.progress = 0;
         s.nextShake = s.now + 1; s.nextRun = s.now + rand(2.5, 4); setDist(42); go('fight'); break;
-      case 'fight': s.progress = Math.min(1, s.progress + 0.03 / s.fish.power); buzz(12); sfx.current.click(); break;
+      case 'fight': s.progress = Math.min(1, s.progress + 0.03 / s.fish.power); s.crankV += 4; buzz(12); break;
       case 'landed': if (s.now - s.t0 > 1.4) { setCaught(null); go('idle'); } break;
       default: break;
     }
@@ -234,7 +248,7 @@ export default function FishingHero() {
     const s = g.current;
     for (const f of FISH) { const im = new Image(); im.src = `/img/hero-game/${f.id}.webp`; s.imgs[f.id] = im; }
     const jig = new Image(); jig.src = '/img/hero-game/jig.webp'; s.jig = jig;
-    const arms = new Image(); arms.src = '/img/hero-game/arms.webp'; s.arms = arms;
+    for (const k of Object.keys(PIECES) as (keyof typeof PIECES)[]) { const im = new Image(); im.src = `/img/hero-game/${k}.webp`; s.pieces[k] = im; }
     const strip = new Image(); strip.src = '/img/hero-game/blank.png'; s.strip = strip;
 
     const cv = canvas.current!, ctx = cv.getContext('2d')!;
@@ -293,6 +307,64 @@ export default function FishingHero() {
       }
     };
 
+    // the angler: reel body, then the spinning bail, the handle and the hand that turns it
+    const drawAngler = (v: V, jx: number, jy: number): P => {
+      const at = (p: P): P => { const q = v.arm(p); return { x: q.x + jx, y: q.y + jy }; };
+      ctx.save(); ctx.translate(v.ax + jx, v.ay + jy); ctx.scale(v.sa, v.sa); // photo pixels from here
+      const put = (k: keyof typeof PIECES) => { const im = s.pieces[k]; if (im?.complete && im.width) ctx.drawImage(im, PIECES[k].x, PIECES[k].y); };
+
+      // the bail turns around the spool: a flat frame seen at angle a (0 = as in the photo)
+      const { c, across: e, axis: n, tilt, gear } = SPOOL;
+      const spin = (CRANK.rest - s.crank) * gear, fast = clamp(s.crankV / 5, 0, 1);
+      const frameHalf = (a: number, side: 1 | -1, alpha: number) => {
+        const cos = Math.cos(a), sin = Math.sin(a) * -tilt;
+        // photo point = c + u·e + w·n  →  c + u·(cos·e + sin·n) + w·n
+        const ux = cos * e.x + sin * n.x, uy = cos * e.y + sin * n.y, det = e.x * n.y - e.y * n.x;
+        const m11 = (ux * n.y - n.x * e.y) / det, m12 = (uy * n.y - n.y * e.y) / det;
+        const m21 = (n.x * e.x - ux * n.x) / det, m22 = (n.y * e.x - uy * n.x) / det;
+        ctx.save(); ctx.globalAlpha = alpha; ctx.translate(c.x, c.y); ctx.transform(m11, m12, m21, m22, 0, 0);
+        // keep one side of the spool's axis
+        ctx.beginPath(); const L = 260, sx = e.x * L * side, sy = e.y * L * side;
+        ctx.moveTo(n.x * L, n.y * L); ctx.lineTo(n.x * L + sx, n.y * L + sy); ctx.lineTo(-n.x * L + sx, -n.y * L + sy); ctx.lineTo(-n.x * L, -n.y * L); ctx.closePath(); ctx.clip();
+        ctx.translate(-c.x, -c.y); put('frame'); ctx.restore();
+      };
+      // at speed the eye sees a blur: a few fainter copies along the turn
+      const ghosts = fast > 0.15 ? 5 : 1, smear = 1.5 * fast;
+      const bail = (front: boolean) => {
+        for (let i = 0; i < ghosts; i++) {
+          const a = spin - (ghosts > 1 ? (i / (ghosts - 1)) * smear : 0);
+          for (const side of [1, -1] as const) if ((Math.sin(a) * side > 0.02) === front) frameHalf(a, side, ghosts > 1 ? lerp(0.62, 0.2, i / (ghosts - 1)) : 1);
+        }
+      };
+      bail(false); put('body'); bail(true);
+      // the left hand's fingers stay in front of the bail
+      if (Math.abs(Math.sin(spin)) > 0.02 && s.pieces.body?.complete) {
+        ctx.save(); ctx.beginPath();
+        [[742, 440], [760, 455], [756, 520], [735, 524], [740, 548], [731, 563], [719, 571], [718, 591], [711, 607], [691, 616], [691, 641], [600, 692], [560, 600]].forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+        ctx.clip(); put('body'); ctx.restore();
+      }
+
+      // the handle: its arm turns around the shaft, stretched the way the ellipse shows it
+      const { hub, end, shaft, turn, out, along, across, rest, elbow } = CRANK;
+      const tip = (a: number): P => {
+        const o = out + along * Math.sin(a), t = across * Math.cos(a);
+        return { x: hub.x + shaft.x * o + turn.x * t, y: hub.y + shaft.y * o + turn.y * t };
+      };
+      // the ellipse passes a pixel or two from the photo's handle: that offset is removed so nothing jumps
+      const r0 = tip(rest), q = tip(s.crank), K = { x: q.x + end.x - r0.x, y: q.y + end.y - r0.y };
+      const from = { x: end.x - hub.x, y: end.y - hub.y }, to = { x: K.x - hub.x, y: K.y - hub.y };
+      ctx.save(); ctx.translate(hub.x, hub.y); ctx.rotate(Math.atan2(to.y, to.x));
+      ctx.scale(Math.hypot(to.x, to.y) / Math.hypot(from.x, from.y), 1);
+      ctx.rotate(-Math.atan2(from.y, from.x)); ctx.translate(-hub.x, -hub.y); put('crank'); ctx.restore();
+      // the right arm: the knob follows the handle, the forearm swings from the elbow
+      const A = { x: end.x - elbow.x, y: end.y - elbow.y }, Z = { x: K.x - elbow.x, y: K.y - elbow.y }, z = Math.hypot(Z.x, Z.y) / Math.hypot(A.x, A.y);
+      ctx.save(); ctx.translate(elbow.x, elbow.y); ctx.rotate(Math.atan2(Z.y, Z.x) - Math.atan2(A.y, A.x)); ctx.scale(z, z); ctx.translate(-elbow.x, -elbow.y); put('hand'); ctx.restore();
+      ctx.restore();
+
+      const u = ROLLER.u * Math.cos(spin), w = ROLLER.w - ROLLER.u * Math.sin(spin) * tilt * (1 - fast * 0.4);
+      return at({ x: c.x + e.x * u + n.x * w, y: c.y + e.y * u + n.y * w });
+    };
+
     // thin white line, like the photo
     const line = (a: P, b: P, sag: number, width: number) => {
       ctx.strokeStyle = 'rgba(245,248,250,0.92)'; ctx.lineWidth = width;
@@ -311,7 +383,12 @@ export default function FishingHero() {
       const now = s.now, el = now - s.t0, v = view(), k = v.k;
       // the arms tremble a little while fighting the fish
       const fightShake = s.phase === 'fight' ? (now < s.shakeUntil ? 2.6 : 0.8) : 0;
-      const jx = fightShake ? Math.sin(now * 53) * fightShake : 0, jy = fightShake ? Math.cos(now * 41) * fightShake : 0;
+      // and pump the rod: lift, then lower it while winding (never above the photo's bottom edge)
+      s.pump = s.phase === 'fight' ? Math.sin(el * 1.9) : 0;
+      const heave = s.phase === 'fight' ? 13 + s.pump * 9 : s.phase === 'bite' ? 12 : s.phase === 'cast' && el < 0.28 ? 14 : 4;
+      s.heave += (heave - s.heave) * Math.min(1, dt * 9);
+      const breath = Math.sin(now * 1.3) * 1.2;
+      const jx = fightShake ? Math.sin(now * 53) * fightShake : 0, jy = (fightShake ? Math.cos(now * 41) * fightShake : 0) + s.heave * v.sa * 1.4 + breath;
       const J0 = v.arm(ARMS.joint), J = { x: J0.x + jx, y: J0.y + jy };
       const T0 = { x: J.x + ARMS.dir.x * ARMS.len * v.sa, y: J.y + ARMS.dir.y * ARMS.len * v.sa };
       const seaPoint = (x: number, y: number) => ({ x: clamp(x, W * 0.03, W * 0.97), y: clamp(y, v.horizon + 10, v.armsTop - 20) });
@@ -351,13 +428,12 @@ export default function FishingHero() {
           s.shakeUntil = now + rand(0.45, 0.8); s.nextShake = s.shakeUntil + rand(1.1, 2.4) / f.power;
           buzz([35, 30, 35, 30, 55]); jolt(0.8);
         }
-        // reel clicks while winding (faster when holding), the drag screams while the fish runs
+        // the drag screams while the fish runs (the reel clicks follow the handle, see below)
         sfx.current.dragOn(running);
-        if (!running) { s.clickAcc += dt * (s.holding ? 15 : 8); if (s.clickAcc >= 1) { s.clickAcc = 0; sfx.current.click(); } }
         if (!running && now > s.nextRun) { s.runUntil = now + rand(0.7, 1.3); s.nextRun = s.runUntil + rand(2.5, 4.5); buzz([120, 60, 80]); }
         if (!running && now > s.nextBuzz) { buzz(s.holding ? 18 : 10); s.nextBuzz = now + (s.holding ? 0.22 : 0.4); }
         const load = (running ? 140 : 90 + 25 * f.power) * k;
-        target = { x: 50 * k, y: load + (shaking ? Math.sin(now * 46) * 38 * k : 0) };
+        target = { x: 50 * k, y: load + s.pump * 26 * k + (shaking ? Math.sin(now * 46) * 38 * k : 0) };
         if (Math.random() < dt * 1.6) s.entryGoal.x = clamp(s.entryGoal.x + rand(-120, 120) * (1 - s.progress * 0.7), W * 0.05, W * 0.95);
         // as you win, the fish comes towards the boat (lower on the screen)
         s.entryGoal.y = lerp(lerp(v.horizon, v.armsTop, 0.35), v.armsTop - 24, s.progress * 0.9);
@@ -381,6 +457,17 @@ export default function FishingHero() {
       }
       s.entry.x += (s.entryGoal.x - s.entry.x) * Math.min(1, dt * 2.2);
       s.entry.y += (s.entryGoal.y - s.entry.y) * Math.min(1, dt * 2.2);
+
+      // ---- the reel: how fast the hand turns the handle (radians per second) ----
+      const winding = s.phase === 'fight' ? (now < s.runUntil ? 0 : (s.holding ? 9.5 : 5) * (1 - s.pump * 0.25))
+        : s.phase === 'sink' && el < 0.55 ? 7      // half a turn closes the bail after the cast
+        : s.phase === 'landed' && el < 0.7 ? 5 : 0;
+      s.crankV += (winding - s.crankV) * Math.min(1, dt * 7);
+      if (s.crankV < 0.05 && !winding) s.crankV = 0;
+      s.crank -= s.crankV * dt;
+      // the anti-reverse clicks as the handle turns, so sound and hand always match
+      const notch = Math.floor(s.crank / 0.62);
+      if (notch !== s.clicked) { s.clicked = notch; if (s.crankV > 0.5) sfx.current.click(); }
 
       // ---- draw ----
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -411,11 +498,9 @@ export default function FishingHero() {
       }
 
       const T = { x: T0.x + B.x, y: T0.y + B.y };
-      // the line runs from the reel up to the tip, then out to the water (or to the hanging jig)
-      // the arms, gloves and reel
-      if (s.arms?.complete) ctx.drawImage(s.arms, v.ax + jx, v.ay + jy, ARMS.w * v.sa, ARMS.h * v.sa);
-      const reel = v.arm(ARMS.reel);
-      line({ x: reel.x + jx, y: reel.y + jy }, T, 0, Math.max(1, 1.2 * k));
+      // the angler, piece by piece; the line runs from the bail up to the tip, then out to the water
+      const roller = drawAngler(v, jx, jy);
+      line(roller, T, 0, Math.max(1, 1.2 * k));
       if (s.phase === 'idle') {
         const sw = Math.sin(now * 1.7) * 5, jp = { x: T.x + sw, y: T.y + 64 * k };
         line(T, jp, 0, 1.3);
