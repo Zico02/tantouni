@@ -1,4 +1,4 @@
-import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import SwimmingFish from '../components/SwimmingFish';
@@ -9,6 +9,7 @@ import { SocialIcon } from '../components/Footer';
 import { gsap, useGSAP, useReveal } from '../lib/motion';
 import { useCarousel } from '../lib/useCarousel';
 import JigJourney from '../components/JigJourney';
+import FishingHero from '../components/FishingHero';
 import { fishVisual } from '../lib/fishArt';
 import { fishName, useFish } from '../lib/useFish';
 import { SITE } from '../lib/site';
@@ -16,12 +17,18 @@ import { usePrices } from '../lib/usePrices';
 import { currentLang } from '../i18n';
 import './Home.css';
 
-const OceanScene = lazy(() => import('../components/OceanScene'));
-
+/*
+ * First screen, third version: the title over the real sea at dusk, with the drawn rod.
+ * "À vous de pêcher" → day breaks, the title flies up into the sky, the drawn rod leaves and
+ * the angler comes up with the real one: the jigging game starts.
+ */
 function Hero() {
   const { t } = useTranslation();
   const price = usePrices();
   const ref = useRef<HTMLElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const intro = useRef<gsap.core.Timeline | null>(null);
+  const stop = useCallback(() => setPlaying(false), []);
   // "Thon & Marlin - la saison des géants." -> keep the glowing second half under the brush logo
   const [, ...rest] = t('hero.tagline').split(/\s+[-–—]\s+/);
   const tail = rest.join(' - ');
@@ -31,6 +38,7 @@ function Hero() {
   useGSAP(
     () => {
       const tl = gsap.timeline({ defaults: { ease: 'power4.out' }, delay: 0.15 });
+      intro.current = tl;
       tl.from('.hero__kicker', { y: 16, opacity: 0, duration: 0.8 })
         .from('.hero__line > span', { y: 40, opacity: 0, filter: 'blur(14px)', duration: 1.3, stagger: 0.16, clearProps: 'filter' }, '-=0.5')
         .from('.hero__wave path', { strokeDashoffset: 600, duration: 1.4, ease: 'power2.inOut' }, '-=0.7')
@@ -39,12 +47,34 @@ function Hero() {
     { scope: ref },
   );
 
+  // the big title and the slogan fly to their small place in the sky (and back)
+  useLayoutEffect(() => {
+    const root = ref.current!;
+    const pairs = [['.hero__line--brand', 'img', '.fg__sky img'], ['.hero__line--glow', 'span', '.fg__tag']] as const;
+    const place = () => pairs.forEach(([line, inner, goal]) => {
+      const el = root.querySelector<HTMLElement>(line), to = root.querySelector(goal)?.getBoundingClientRect();
+      if (!el || !to) return;
+      if (!playing) { el.style.transform = ''; return; }
+      const old = el.style.transform;
+      el.style.transition = 'none'; el.style.transform = 'none';
+      const L = el.getBoundingClientRect(), R = el.querySelector(inner)!.getBoundingClientRect(), k = to.width / R.width;
+      el.style.transform = old; void el.offsetWidth; el.style.transition = '';
+      el.style.transform = `translate(${to.left - L.left - (R.left - L.left) * k}px, ${to.top + to.height / 2 - L.top - (R.top + R.height / 2 - L.top) * k}px) scale(${k})`;
+    });
+    if (playing) { root.dataset.played = ''; intro.current?.progress(1); if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    place();
+    if (!playing) return;
+    const ro = new ResizeObserver(place); ro.observe(root);
+    // scrolling away ends the game: the title and the drawn rod are back when you return
+    const io = new IntersectionObserver(([e]) => { if (e.intersectionRatio < 0.35) setPlaying(false); }, { threshold: [0, 0.35] });
+    io.observe(root);
+    return () => { ro.disconnect(); io.disconnect(); };
+  }, [playing]);
+  useEffect(() => { if (playing) ref.current?.focus({ preventScroll: true }); }, [playing]);
+
   return (
-    <section className="hero" ref={ref}>
-      <div className="hero__scene">
-        <Suspense fallback={null}><OceanScene /></Suspense>
-      </div>
-      <div className="hero__fade" />
+    <>
+    <FishingHero playing={playing} onStop={stop} section={ref}>
       {/* fish-finder sonar pulsing behind the title */}
       <div className="hero__sonar" aria-hidden><i /><i /><i /></div>
       <div className="container hero__inner">
@@ -60,9 +90,12 @@ function Hero() {
             <path d="M2 9 C 27 1, 52 1, 77 9 S 127 17, 152 9 S 202 1, 227 9 S 277 17, 298 9" />
           </svg>
           <p className="hero__sub">{subA}{subB && <><br />{subB}</>}</p>
-          <div className="hero__ctas">
+          <div className="hero__ctas" inert={playing}>
             <Link to="/reservation" className="btn">{t('hero.ctaBook')} <Arrow /></Link>
             <Link to="/tableau-de-chasse" className="btn ghost">{t('hero.ctaCollection')}</Link>
+            <button type="button" className="btn ghost hero__play" onClick={(e) => { e.stopPropagation(); setPlaying(true); }}>
+              <img src="/img/hero-game/jig.webp" alt="" /> {t('game.play')}
+            </button>
           </div>
           <ul className="hero__facts">
             <li><b>100K</b> {t('captain.followers')}</li>
@@ -71,7 +104,9 @@ function Hero() {
           </ul>
         </div>
       </div>
-    </section>
+    </FishingHero>
+    <RodMount away={playing} />
+    </>
   );
 }
 
@@ -81,7 +116,7 @@ function Hero() {
  * next section, right above the page centre, where the jig's line hangs from it.
  * Length and angle follow the screen size. The reel under the seat keeps reeling.
  */
-function RodMount() {
+function RodMount({ away }: { away: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const [rod, setRod] = useState<{ L: number; deg: number } | null>(null);
   useLayoutEffect(() => {
@@ -125,7 +160,7 @@ function RodMount() {
   const reelX = seat + 36 - 714 * s, reelY = 39 - 224 * s;
   const spool = { x: reelX + 470 * s, y: reelY + 444 * s };
   return (
-    <div className="rod-mount" ref={ref}>
+    <div className={`rod-mount${away ? ' is-away' : ''}`} ref={ref}>
       {rod && (
         <svg className="rod" aria-hidden width={L} height={150} viewBox={`0 0 ${L} 150`}
           style={{ rotate: `-${rod.deg}deg` }} fill="none" strokeLinecap="round" strokeLinejoin="round">
@@ -635,7 +670,6 @@ export default function Home() {
   return (
     <div ref={ref} className="home">
       <Hero />
-      <RodMount />
       {/* one jig follows you down through these three sections and stops on the glasses */}
       <JigJourney>
         <Captain />
