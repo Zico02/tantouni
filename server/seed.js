@@ -1221,6 +1221,22 @@ const SPECIES = [
     art: { shape: 'bream', back: '#8f99a3', belly: '#f2f4f6', fin: '#2a2f35', accent: '#1d2125', bars: true },
   }),
   F({
+    slug: 'dib', rarity: 'common', zone: 'maroc',
+    names: { fr: 'Dib', en: 'Grey triggerfish', ar: 'الديب', es: 'Pez ballesta', it: 'Pesce balestra' },
+    nickname: 'DIB',
+    scientific: 'Balistes capriscus',
+    image: '/uploads/dib.webp',
+    maxLength: 60, maxWeight: 6.2, depth: '0 – 100 m',
+    habitat: ['coastal', 'reef'], techniques: ['bottom', 'livebait'], season: [],
+    seas: ['atlantique', 'mediterranee'],
+    description: {
+      fr: "Le baliste : une peau dure comme du cuir et une épine dorsale qu'il verrouille pour se coincer dans les roches. Sa petite bouche cache des dents capables de broyer oursins et coquillages, et de couper un bas de ligne. Un combattant têtu !",
+      en: 'The triggerfish: skin as tough as leather and a dorsal spine it locks to wedge itself in the rocks. Its small mouth hides teeth that crush urchins and shellfish, and cut through a leader. A stubborn fighter!',
+      ar: 'سمكة الزناد: جلد قاسٍ كالجلد المدبوغ وشوكة ظهرية تثبّتها لتحشر نفسها بين الصخور. فمها الصغير يخفي أسنانًا تسحق القنافذ والأصداف وتقطع خيط الصنارة. مقاتلة عنيدة!',
+    },
+    art: { shape: 'bream', back: '#4a4a35', belly: '#a8a684', fin: '#6b5f2c', accent: '#2c2d22' },
+  }),
+  F({
     slug: 'dorade-royale', rarity: 'common', zone: 'maroc',
     names: { fr: 'Dorade royale', en: 'Gilthead seabream', ar: 'الدوراد', es: 'Dorada', it: 'Orata' },
     nickname: 'DORADA',

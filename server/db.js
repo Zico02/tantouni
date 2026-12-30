@@ -22,7 +22,7 @@ function initial() {
     achievements: seedAchievements(),
     products: seedProducts(),
     shopVersion: 4,
-    boardVersion: 14,
+    boardVersion: 15,
     orders: [],
   };
 }
@@ -236,6 +236,19 @@ function migrate(state) {
       state.fish = list;
     }
     state.boardVersion = 14;
+    dirty = true;
+  }
+  // board v15 (one time): the Dib (grey triggerfish), right after the sar
+  if (state.boardVersion < 15) {
+    if (!state.fish.some((f) => f.slug === 'dib')) {
+      const nf = seedFish().find((f) => f.slug === 'dib');
+      const list = [...state.fish].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+      const i = list.findIndex((f) => f.slug === 'sar');
+      if (nf) list.splice(i >= 0 ? i + 1 : list.length, 0, nf);
+      list.forEach((f, k) => { f.order = k; });
+      state.fish = list;
+    }
+    state.boardVersion = 15;
     dirty = true;
   }
   // seas filter: give existing fish their seas, and add sharks that aren't on the board yet
