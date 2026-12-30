@@ -1,16 +1,21 @@
+import { isInstalledApp } from './pwa';
 import type { Achievement, BlockedDay, DayAvailability, Fish, Order, Product, Reservation, SeaDay } from './types';
 
 const TOKEN_KEY = 'tantoni-admin-token';
 
+// In a browser tab the login ends with the tab. The installed app remembers it when it is closed;
+// the server still ends every login after 12 hours.
+const store = () => (isInstalledApp() ? localStorage : sessionStorage);
+
 export const adminToken = {
   get: () => {
-    try { return sessionStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; }
+    try { return store().getItem(TOKEN_KEY) || ''; } catch { return ''; }
   },
   set: (t: string) => {
-    try { sessionStorage.setItem(TOKEN_KEY, t); } catch { /* private mode */ }
+    try { store().setItem(TOKEN_KEY, t); } catch { /* private mode */ }
   },
   clear: () => {
-    try { sessionStorage.removeItem(TOKEN_KEY); } catch { /* private mode */ }
+    try { store().removeItem(TOKEN_KEY); } catch { /* private mode */ }
   },
 };
 

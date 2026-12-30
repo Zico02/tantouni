@@ -1,7 +1,8 @@
-import { useCallback, useState, type FormEvent } from 'react';
+import { useCallback, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { adminToken, api, ApiError } from '../lib/api';
+import { isInstalledApp, useAdminApp } from '../lib/pwa';
 import { Logo } from '../components/Nav';
 import ReservationsTab from './ReservationsTab';
 import AvailabilityTab from './AvailabilityTab';
@@ -10,9 +11,16 @@ import AchievementsTab from './AchievementsTab';
 import AnalyticsTab from './AnalyticsTab';
 import ShopTab from './ShopTab';
 import PricesTab from './PricesTab';
+import InstallApp from './InstallApp';
 import './Admin.css';
 
 // Captain's area. Kept in French on purpose: it's Omar's tool, not a public page.
+
+/** Link to the public site. The installed app has no back button, so there it opens in the browser. */
+const SiteLink = ({ className, children }: { className: string; children: ReactNode }) =>
+  isInstalledApp()
+    ? <a href="/" target="_blank" rel="noopener" className={className}>{children}</a>
+    : <Link to="/" className={className}>{children}</Link>;
 
 function Login({ onDone }: { onDone: () => void }) {
   const [pw, setPw] = useState('');
@@ -48,13 +56,14 @@ function Login({ onDone }: { onDone: () => void }) {
         </div>
         {err && <p className="adm-err">{err}</p>}
         <button className="btn" disabled={busy || !pw}>{busy ? 'Connexion…' : 'Entrer'}</button>
-        <Link to="/" className="adm-back">← Retour au site</Link>
+        <SiteLink className="adm-back">← Retour au site</SiteLink>
       </motion.form>
     </div>
   );
 }
 
 export default function Admin() {
+  useAdminApp();
   const location = useLocation();
   const [authed, setAuthed] = useState(() => Boolean(adminToken.get()));
   const onAuthError = useCallback((e: unknown) => {
@@ -78,11 +87,12 @@ export default function Admin() {
           <NavLink to="/admin/boutique/statistiques" className={({ isActive }) => `adm__sub${isActive ? ' is-on' : ''}`}><Icon d="M4 20V10M10 20V4M16 20v-7M22 20H2" />Statistiques ventes</NavLink>
         </nav>
         <div className="adm__foot">
-          <Link to="/" className="btn ghost sm">Voir le site ↗</Link>
+          <SiteLink className="btn ghost sm">Voir le site ↗</SiteLink>
           <button className="btn ghost sm" onClick={() => { adminToken.clear(); setAuthed(false); }}>Déconnexion</button>
         </div>
       </aside>
       <section className="adm__main" data-lenis-prevent>
+        <InstallApp />
         <Routes>
           <Route index element={<Navigate to="reservations" replace />} />
           <Route path="reservations" element={<ReservationsTab onAuthError={onAuthError} />} />
