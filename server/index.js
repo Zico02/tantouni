@@ -348,6 +348,7 @@ app.post('/api/admin/blocked', async (req, res) => {
 const SPOTS = {
   david: { label: 'Plage David', lat: 33.8, lon: -7.22 },
   rabat: { label: 'Plage Rabat', lat: 34.05, lon: -6.86 },
+  tanger: { label: 'Plage Tanger', lat: 35.82, lon: -5.79 },
 };
 SPOTS.mohammedia = SPOTS.david; // old name, kept for saved links
 const seaCache = new Map(); // "lat,lon" -> { at, data }
@@ -385,7 +386,7 @@ async function seaForecast(lat, lon) {
   return days;
 }
 
-// ?spot=david|rabat, or ?lat=..&lon=.. for a place found with the search
+// ?spot=david|rabat|tanger, or ?lat=..&lon=.. for a place found with the search
 app.get('/api/admin/sea', async (req, res) => {
   let lat, lon, spot = null;
   if (req.query.lat !== undefined && req.query.lon !== undefined) {

@@ -8,6 +8,7 @@ export type Place = { spot: string; label: string } | { lat: number; lon: number
 export const PLACES: { spot: string; label: string }[] = [
   { spot: 'david', label: 'Plage David' },
   { spot: 'rabat', label: 'Plage Rabat' },
+  { spot: 'tanger', label: 'Plage Tanger' },
 ];
 const samePlace = (a: Place, b: Place) => ('spot' in a && 'spot' in b ? a.spot === b.spot : a.label === b.label);
 
