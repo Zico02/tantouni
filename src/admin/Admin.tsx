@@ -1,4 +1,4 @@
-import { useCallback, useState, type FormEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { adminToken, api, ApiError } from '../lib/api';
@@ -12,6 +12,7 @@ import AnalyticsTab from './AnalyticsTab';
 import ShopTab from './ShopTab';
 import PricesTab from './PricesTab';
 import InstallApp from './InstallApp';
+import { usePending } from './usePending';
 import './Admin.css';
 
 // Captain's area. Kept in French on purpose: it's Omar's tool, not a public page.
@@ -70,18 +71,27 @@ export default function Admin() {
     if (e instanceof ApiError && e.status === 401) setAuthed(false);
   }, []);
 
+  const [pending, onList] = usePending(authed, onAuthError);
+  // the bottom tabs swipe sideways: keep the open one in view
+  const nav = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = nav.current, tab = el?.querySelector<HTMLElement>('.active, .is-on');
+    if (el && tab) el.scrollTo({ left: tab.offsetLeft - (el.clientWidth - tab.offsetWidth) / 2, behavior: 'smooth' });
+  }, [location.pathname, authed]);
+
   if (!authed) return <Login onDone={() => setAuthed(true)} />;
 
   return (
     <div className="adm">
       <aside className="adm__side">
         <Logo />
-        <nav className="adm__nav">
-          <NavLink to="/admin/reservations"><Icon d="M4 6h16M4 12h16M4 18h10" />Réservations</NavLink>
-          <NavLink to="/admin/statistiques"><Icon d="M4 20V10M10 20V4M16 20v-7M22 20H2" />Statistiques</NavLink>
-          <NavLink to="/admin/disponibilites"><Icon d="M4 5h16v15H4zM4 10h16M9 3v4M15 3v4" />Disponibilités</NavLink>
+        {/* on a phone these are the tabs at the bottom of the screen */}
+        <nav className="adm__nav" ref={nav}>
+          <NavLink to="/admin/reservations"><Icon d="M4 5h16v15H4zM4 10h16M9 3v4M15 3v4" />Réservations{pending > 0 && <b className="adm__badge" aria-label={`${pending} à confirmer`}>{pending}</b>}</NavLink>
+          <NavLink to="/admin/disponibilites"><Icon d="M4 5h16v15H4zM4 10h16M9 3v4M15 3v4M10 13l4 4M14 13l-4 4" />Disponibilités</NavLink>
           <NavLink to="/admin/tarifs"><Icon d="M3 12V4h8l10 10-8 8L3 12zM7.500 8.500h.01" />Tarifs</NavLink>
           <NavLink to="/admin/poissons"><Icon d="M3 12c4-6 11-7 16-3l3-3-1 6 1 6-3-3c-5 4-12 3-16-3z" />Tableau de chasse</NavLink>
+          <NavLink to="/admin/statistiques"><Icon d="M4 20V10M10 20V4M16 20v-7M22 20H2" />Statistiques</NavLink>
           <NavLink to="/admin/palmares"><Icon d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4" />Palmarès</NavLink>
           <NavLink to="/admin/boutique" className={({ isActive }) => (isActive && !location.pathname.endsWith('/statistiques') ? 'active' : '')}><Icon d="M6 7h12l-1 13H7L6 7zM9 7a3 3 0 0 1 6 0" />Boutique</NavLink>
           <NavLink to="/admin/boutique/statistiques" className={({ isActive }) => `adm__sub${isActive ? ' is-on' : ''}`}><Icon d="M4 20V10M10 20V4M16 20v-7M22 20H2" />Statistiques ventes</NavLink>
@@ -95,7 +105,7 @@ export default function Admin() {
         <InstallApp />
         <Routes>
           <Route index element={<Navigate to="reservations" replace />} />
-          <Route path="reservations" element={<ReservationsTab onAuthError={onAuthError} />} />
+          <Route path="reservations" element={<ReservationsTab onAuthError={onAuthError} onList={onList} />} />
           <Route path="statistiques" element={<AnalyticsTab onAuthError={onAuthError} />} />
           <Route path="disponibilites" element={<AvailabilityTab onAuthError={onAuthError} />} />
           <Route path="tarifs" element={<PricesTab onAuthError={onAuthError} />} />

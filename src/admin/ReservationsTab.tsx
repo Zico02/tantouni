@@ -6,6 +6,7 @@ import { SITE } from '../lib/site';
 import { refreshPrices, usePrices } from '../lib/usePrices';
 import type { DayAvailability, Reservation } from '../lib/types';
 import { dh, frDate } from './Admin';
+import { countPending } from './usePending';
 
 type When = 'today' | 'tomorrow' | 'upcoming' | 'past' | 'all';
 const WHEN_LABEL: Record<When, string> = { today: "Aujourd'hui", tomorrow: 'Demain', upcoming: 'À venir', past: 'Passées', all: 'Toutes' };
@@ -117,7 +118,7 @@ function NewReservation({ onClose, onCreated, onAuthError }: { onClose: () => vo
   );
 }
 
-export default function ReservationsTab({ onAuthError }: { onAuthError: (e: unknown) => void }) {
+export default function ReservationsTab({ onAuthError, onList }: { onAuthError: (e: unknown) => void; onList: (list: Reservation[]) => void }) {
   const price = usePrices();
   const [list, setList] = useState<Reservation[] | null>(null);
   const [when, setWhen] = useState<When>('upcoming');
@@ -127,6 +128,7 @@ export default function ReservationsTab({ onAuthError }: { onAuthError: (e: unkn
   const [adding, setAdding] = useState(false);
 
   const load = () => api.reservations().then(setList).catch(onAuthError);
+  useEffect(() => { if (list) onList(list); }, [list, onList]);   // the number on the tab follows every change
   useEffect(() => { load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const today = todayIso();
@@ -168,7 +170,7 @@ export default function ReservationsTab({ onAuthError }: { onAuthError: (e: unkn
   const stats = {
     trips: new Set(upcoming.map((r) => r.date)).size,
     people: upcoming.reduce((a, r) => a + r.people, 0),
-    pending: upcoming.filter((r) => r.status === 'pending').length,
+    pending: countPending(list ?? []),
     // revenue only counts money Omar actually received
     revenue: (list ?? []).filter((r) => r.status === 'paid').reduce((a, r) => a + r.total, 0),
     paidCount: (list ?? []).filter((r) => r.status === 'paid').length,

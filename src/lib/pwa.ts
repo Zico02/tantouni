@@ -47,13 +47,16 @@ export function useAdminApp() {
     ];
     const theme = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
     const touch = document.querySelector<HTMLLinkElement>('link[rel="apple-touch-icon"]');
-    const before = { title: document.title, theme: theme?.content, touch: touch?.href };
+    const view = document.querySelector<HTMLMetaElement>('meta[name="viewport"]');
+    const before = { view: view?.content, title: document.title, theme: theme?.content, touch: touch?.href };
+    if (view) view.content += ', viewport-fit=cover';   // lets the bottom tabs leave room for the iPhone's home bar
     document.title = 'Espace capitaine · TANTOUNI';
     if (theme) theme.content = '#041e4a';
     if (touch) touch.href = '/admin-touch-icon.png';
     if (import.meta.env.PROD) navigator.serviceWorker?.register('/admin-sw.js', { scope: '/admin' }).catch(() => { /* the app works without it */ });
     return () => {
       added.forEach((el) => el.remove());
+      if (view && before.view) view.content = before.view;
       document.title = before.title;
       if (theme && before.theme) theme.content = before.theme;
       if (touch && before.touch) touch.href = before.touch;
