@@ -1,14 +1,14 @@
 import { useState } from 'react';
-import { isInstalledApp, isIos, useInstallPrompt } from '../lib/pwa';
+import { isInstalledApp, useInstallPrompt } from '../lib/pwa';
 
 const KEY = 'tantouni-admin-install-hidden';
 const wasHidden = () => { try { return localStorage.getItem(KEY) === '1'; } catch { return false; } };
 
-/** "Put the captain's area on your home screen", shown until it is done or dismissed. */
+/** One-tap install, only where the browser offers it (Android, Chrome). Nothing is shown on an iPhone. */
 export default function InstallApp() {
   const install = useInstallPrompt();
   const [hidden, setHidden] = useState(wasHidden);
-  if (hidden || isInstalledApp() || (!install && !isIos())) return null;
+  if (hidden || isInstalledApp() || !install) return null;
   const hide = () => {
     try { localStorage.setItem(KEY, '1'); } catch { /* private mode */ }
     setHidden(true);
@@ -18,11 +18,9 @@ export default function InstallApp() {
       <img src="/icon-192.png" alt="" width="44" height="44" />
       <div>
         <b>Installer l'espace capitaine</b>
-        <small>{install
-          ? "Une icône sur votre écran d'accueil, comme une vraie application."
-          : <>Dans Safari : touchez <b>Partager</b>, puis <b>Sur l'écran d'accueil</b>.</>}</small>
+        <small>Une icône sur votre écran d'accueil, comme une vraie application.</small>
       </div>
-      {install && <button className="btn sm" onClick={install}>Installer</button>}
+      <button className="btn sm" onClick={install}>Installer</button>
       <button className="adm-icon-btn" aria-label="Masquer" title="Masquer" onClick={hide}>✕</button>
     </div>
   );

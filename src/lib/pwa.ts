@@ -6,9 +6,6 @@ import { useEffect, useSyncExternalStore } from 'react';
 export const isInstalledApp = () =>
   matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
 
-// iPads say they are Macs, but Macs have no touch screen
-export const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-
 /** Chrome's install question, kept until the user taps our button. */
 interface InstallEvent extends Event { prompt: () => Promise<unknown> }
 let waiting: InstallEvent | null = null;

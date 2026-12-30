@@ -590,7 +590,6 @@
 .adm-install img { flex: none; }
 .adm-install div { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .adm-install small { color: var(--muted); font-size: 12.5px; line-height: 1.4; }
-.adm-install small b { color: var(--text); }
 .adm-install .btn, .adm-install .adm-icon-btn { flex: none; }
 @media (max-width: 800px) { .adm-install { gap: 10px; } .adm-install .btn.sm { padding: 8px 13px; min-height: 0; } }
 
