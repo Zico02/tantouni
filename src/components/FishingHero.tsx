@@ -23,7 +23,6 @@ const FISH = [
   { id: 'saint-pierre', kg: [1, 3], power: 0.8, names: { fr: 'Saint-Pierre', en: 'John Dory', ar: 'سمكة القديس بطرس', es: 'Pez de San Pedro', it: 'Pesce San Pietro' } },
   { id: 'seriole', kg: [10, 38], power: 1.4, names: { fr: 'Sériole', en: 'Amberjack', ar: 'السريولا', es: 'Pez limón', it: 'Ricciola' } },
   { id: 'merou', kg: [6, 28], power: 1.3, names: { fr: 'Mérou', en: 'Grouper', ar: 'الميرو', es: 'Mero', it: 'Cernia' } },
-  { id: 'sabre', kg: [1, 4], power: 0.85, names: { fr: 'Poisson sabre', en: 'Hairtail', ar: 'السمطة', es: 'Pez sable', it: 'Pesce coltello' } },
 ] as const;
 type Fish = (typeof FISH)[number];
 // the ones that jump on the title screen, in turn (size: compared with the mahi-mahi)
