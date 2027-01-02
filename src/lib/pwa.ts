@@ -58,7 +58,7 @@ export function usePhoneApp(admin: boolean) {
     if (view) view.content += ', viewport-fit=cover';   // lets the bottom tabs leave room for the iPhone's home bar
     document.title = 'Espace capitaine · TANTOUNI';
     if (theme) theme.content = '#041e4a';
-    if (touch) touch.href = '/admin-touch-icon.png';
+    if (touch) touch.href = '/admin-touch-icon.png?v=2';
     return () => {
       clean();
       if (view && before.view) view.content = before.view;

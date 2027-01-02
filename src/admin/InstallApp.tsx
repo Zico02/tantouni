@@ -15,7 +15,7 @@ export default function InstallApp() {
   };
   return (
     <div className="adm-install">
-      <img src="/icon-192.png" alt="" width="44" height="44" />
+      <img src="/admin-icon-192.png" alt="" width="44" height="44" />
       <div>
         <b>Installer l'espace capitaine</b>
         <small>Une icône sur votre écran d'accueil, comme une vraie application.</small>
