@@ -3,6 +3,7 @@ import { Route, Routes, useLocation } from 'react-router-dom';
 import Nav from './components/Nav';
 import Footer from './components/Footer';
 import CartDrawer from './components/CartDrawer';
+import { usePhoneApp } from './lib/pwa';
 import { ScrollTrigger, scrollToTop, useSmoothScroll } from './lib/motion';
 
 const Home = lazy(() => import('./pages/Home'));
@@ -16,6 +17,7 @@ export default function App() {
   useSmoothScroll();
   const { pathname } = useLocation();
   const isAdmin = pathname.startsWith('/admin');
+  usePhoneApp(isAdmin);
   // Only the top-level section resets scroll: opening a fish (/tableau-de-chasse/:slug) keeps your place.
   const section = pathname.split('/')[1];
 

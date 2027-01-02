@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'motion/react';
 import { LANGS } from '../i18n/locales';
 import Flag from './Flag';
+import InstallSite from './InstallSite';
 import './Nav.css';
 import { CartButton } from './CartDrawer';
 
@@ -110,6 +111,7 @@ export default function Nav() {
           >
             {links}
             <Link to="/reservation" className="btn">{t('nav.bookCta')}</Link>
+            <InstallSite />
           </motion.nav>
         )}
       </AnimatePresence>

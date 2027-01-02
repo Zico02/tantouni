@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { SITE } from '../lib/site';
 import { usePrices } from '../lib/usePrices';
 import { Logo } from './Nav';
+import InstallSite from './InstallSite';
 import './Footer.css';
 
 export const SocialIcon = ({ name }: { name: 'youtube' | 'instagram' | 'facebook' | 'tiktok' }) => {
@@ -41,6 +42,7 @@ export default function Footer() {
               <a key={k} href={SITE.socials[k]} target="_blank" rel="noreferrer" aria-label={k} data-net={k}><SocialIcon name={k} /></a>
             ))}
           </div>
+          <InstallSite className="sm" />
         </div>
       </div>
       <div className="container footer__bottom">

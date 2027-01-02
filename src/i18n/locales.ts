@@ -51,7 +51,7 @@ const fr = {
   },
   videos: { kicker: 'Sur la chaîne', title: 'Les dernières *aventures*', watch: 'Regarder sur YouTube' },
   cta: { title: 'Prêt à crier *TANTOUNI* ?', text: 'Les places partent vite : 10 pêcheurs par jour seulement.', button: 'Réserver maintenant' },
-  footer: { rights: 'Tous droits réservés.', follow: 'Suivez les aventures', admin: 'Espace capitaine' },
+  footer: { rights: 'Tous droits réservés.', follow: 'Suivez les aventures', admin: 'Espace capitaine', install: 'Installer l’application' },
   book: {
     kicker: 'Réservation',
     title: 'Réservez votre sortie',
@@ -174,7 +174,7 @@ const en: Dict = {
   },
   videos: { kicker: 'On the channel', title: 'Latest *adventures*', watch: 'Watch on YouTube' },
   cta: { title: 'Ready to shout *TANTOUNI*?', text: 'Seats go fast: only 10 anglers per day.', button: 'Book now' },
-  footer: { rights: 'All rights reserved.', follow: 'Follow the adventures', admin: 'Captain area' },
+  footer: { rights: 'All rights reserved.', follow: 'Follow the adventures', admin: 'Captain area', install: 'Install the app' },
   book: {
     kicker: 'Booking',
     title: 'Book your trip',
@@ -295,7 +295,7 @@ const ar: Dict = {
   },
   videos: { kicker: 'على القناة', title: 'آخر *المغامرات*', watch: 'شاهد على يوتيوب' },
   cta: { title: 'مستعد لتصرخ *طنطوني*؟', text: 'الأماكن تنفد بسرعة: 10 صيادين فقط في اليوم.', button: 'احجز الآن' },
-  footer: { rights: 'جميع الحقوق محفوظة.', follow: 'تابع المغامرات', admin: 'فضاء القبطان' },
+  footer: { rights: 'جميع الحقوق محفوظة.', follow: 'تابع المغامرات', admin: 'فضاء القبطان', install: 'تثبيت التطبيق' },
   book: {
     kicker: 'الحجز',
     title: 'احجز رحلتك',
@@ -416,7 +416,7 @@ const es: Dict = {
   },
   videos: { kicker: 'En el canal', title: 'Las últimas *aventuras*', watch: 'Ver en YouTube' },
   cta: { title: '¿Listo para gritar *TANTOUNI*?', text: 'Las plazas vuelan: solo 10 pescadores al día.', button: 'Reservar ahora' },
-  footer: { rights: 'Todos los derechos reservados.', follow: 'Sigue las aventuras', admin: 'Zona del capitán' },
+  footer: { rights: 'Todos los derechos reservados.', follow: 'Sigue las aventuras', admin: 'Zona del capitán', install: 'Instalar la app' },
   book: {
     kicker: 'Reserva',
     title: 'Reserva tu salida',
@@ -537,7 +537,7 @@ const it: Dict = {
   },
   videos: { kicker: 'Sul canale', title: 'Le ultime *avventure*', watch: 'Guarda su YouTube' },
   cta: { title: 'Pronto a gridare *TANTOUNI*?', text: 'I posti vanno a ruba: solo 10 pescatori al giorno.', button: 'Prenota ora' },
-  footer: { rights: 'Tutti i diritti riservati.', follow: 'Segui le avventure', admin: 'Area capitano' },
+  footer: { rights: 'Tutti i diritti riservati.', follow: 'Segui le avventure', admin: 'Area capitano', install: 'Installa l’app' },
   book: {
     kicker: 'Prenotazione',
     title: 'Prenota la tua uscita',

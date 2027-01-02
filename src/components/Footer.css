@@ -73,3 +73,9 @@
 .footer .logo__img { height: 92px; }
 
 @media (max-width: 700px) { .footer__giant { font-size: 15.5vw; margin-bottom: 28px; } }
+
+/* install the site on the home screen (also in the phone menu) */
+.install-site { gap: 10px; }
+.install-site img { border-radius: 7px; }
+.footer .install-site { margin-top: 18px; }
+.nav__mobile .install-site { margin-top: -8px; }

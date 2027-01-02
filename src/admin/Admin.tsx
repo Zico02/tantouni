@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNod
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { adminToken, api, ApiError } from '../lib/api';
-import { isInstalledApp, useAdminApp } from '../lib/pwa';
+import { isInstalledApp } from '../lib/pwa';
 import { Logo } from '../components/Nav';
 import ReservationsTab from './ReservationsTab';
 import AvailabilityTab from './AvailabilityTab';
@@ -64,7 +64,6 @@ function Login({ onDone }: { onDone: () => void }) {
 }
 
 export default function Admin() {
-  useAdminApp();
   const location = useLocation();
   const [authed, setAuthed] = useState(() => Boolean(adminToken.get()));
   const onAuthError = useCallback((e: unknown) => {

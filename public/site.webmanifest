@@ -1,0 +1,23 @@
+{
+  "id": "/",
+  "name": "TANTOUNI · Omar Pêche Vlog",
+  "short_name": "TANTOUNI",
+  "description": "Réservez votre sortie de pêche au gros, suivez le tableau de chasse et la boutique.",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#020e26",
+  "theme_color": "#03122e",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/admin-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/admin-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Réserver une sortie", "url": "/reservation" },
+    { "name": "Tableau de chasse", "url": "/tableau-de-chasse" },
+    { "name": "Boutique", "url": "/boutique" }
+  ]
+}
